@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
+import { prefersReducedMotion } from '../lib/motion';
+import { makeGrainTile, tornClipPair } from '../lib/marks';
+import { WireframeDrawing } from '../components/WireframeDrawing';
 
 interface CaseStudyProps {
   slug: 'glean' | 'capiro';
@@ -24,8 +24,8 @@ function GleanConstellation() {
   return (
     <div className="moment moment--glean">
       <div className="moment__head">
-        <span className="mono">interactive moment</span>
-        <span className="mono">hover a star to trace co-visits</span>
+        <span>co-visit constellation</span>
+        <span>hover a star to trace links</span>
       </div>
       <svg viewBox="0 0 100 90" className="constellation" role="img" aria-label="glean constellation preview">
         {STARS.map((star) =>
@@ -57,7 +57,6 @@ function GleanConstellation() {
               className="constellation__node"
               onMouseEnter={() => setActiveId(star.id)}
               onClick={() => setActiveId(star.id)}
-              data-cursor-label="star"
             >
               <circle
                 cx={star.x}
@@ -83,7 +82,7 @@ function CapiroComposer() {
   return (
     <div className="moment moment--capiro">
       <div className="moment__head">
-        <span className="mono">interactive moment</span>
+        <span>frame composer</span>
         <div className="moment__controls">
           <button
             type="button"
@@ -106,7 +105,7 @@ function CapiroComposer() {
         style={{ padding: padded ? '2rem' : '0.5rem' }}
       >
         <div className="composer-shot">
-          <span className="mono">go-composited export</span>
+          <span>go-composited export</span>
           <p>preview and exported png/jpeg share the same pipeline.</p>
         </div>
       </div>
@@ -117,22 +116,24 @@ function CapiroComposer() {
 export function CaseStudy({ slug }: CaseStudyProps) {
   const rootRef = useRef<HTMLElement>(null);
   const isGlean = slug === 'glean';
+  const boneTear = useMemo(() => tornClipPair(12, 6).shown, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     const root = rootRef.current;
     if (!root) return;
+    root.style.backgroundImage = `url(${makeGrainTile(false)})`;
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
+    if (prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
-      gsap.from('.cs-reveal', {
-        y: 24,
-        opacity: 0,
-        duration: 0.75,
-        ease: 'power3.out',
-        stagger: 0.08,
+      root.querySelectorAll<HTMLElement>('.cs-tear').forEach((el) => {
+        const pair = tornClipPair();
+        gsap.fromTo(
+          el,
+          { clipPath: pair.hidden },
+          { clipPath: pair.shown, duration: 0.65, ease: 'power2.out' },
+        );
       });
     }, root);
 
@@ -142,33 +143,41 @@ export function CaseStudy({ slug }: CaseStudyProps) {
   return (
     <main ref={rootRef} className={`case-study ${isGlean ? 'case-study--glean' : ''}`}>
       <div className="page">
-        <nav className="cs-nav cs-reveal">
-          <Link to="/" className="mono" data-cursor-label="back">
-            index
+        <nav className="cs-nav">
+          <Link to="/" className="cs-back">
+            back to index
           </Link>
-          <span className="mono">{isGlean ? '01 / 02' : '02 / 02'}</span>
+          <span className="band band--red">{isGlean ? 'gpl-3.0' : 'early w.i.p.'}</span>
         </nav>
 
-        <header className="cs-hero cs-reveal">
+        <header className="cs-hero cs-tear">
           <h1 className="cs-hero__title">{slug}</h1>
           <p className="cs-hero__tagline">
             {isGlean
               ? 'a notes app where every note is a star.'
               : 'a capture app with a curated showcase workflow.'}
           </p>
-          <div className="cs-meta mono">
+          <div className="cs-meta">
             <span>{isGlean ? 'go / react / wails' : 'go / wails / react'}</span>
-            <span>{isGlean ? 'gpl-3.0' : 'gpl-3.0 · early w.i.p.'}</span>
           </div>
         </header>
 
-        <section className="cs-section cs-reveal">
+        <div className="tear tear--bone" style={{ clipPath: boneTear }} aria-hidden="true" />
+
+        <section className="cs-section cs-tear">
+          <div className="work-piece__scrap">
+            <WireframeDrawing project={slug} />
+            <span className="work-piece__stamp">drawing</span>
+          </div>
+        </section>
+
+        <section className="cs-section cs-tear">
           {isGlean ? <GleanConstellation /> : <CapiroComposer />}
         </section>
 
-        <section className="cs-section cs-grid cs-reveal">
+        <section className="cs-section cs-grid cs-tear">
           <div>
-            <h2 className="mono">context</h2>
+            <h2>context</h2>
             <p>
               {isGlean
                 ? 'started from wanting a cozier, night-themed markdown notebook without plugin bloat. plain markdown files live in a folder with a .glean json sidecar so the notebook outlives the app.'
@@ -176,22 +185,34 @@ export function CaseStudy({ slug }: CaseStudyProps) {
             </p>
           </div>
           <div>
-            <h2 className="mono">key decision</h2>
+            <h2>key decision</h2>
             <p>
               {isGlean
                 ? 'the constellation view is never authored. no manual tags or edges: opening and revisiting a note sets star brightness, and co-visit patterns draw the lines in trails.json.'
                 : 'compositing happens in go so the live preview and the exported image match. windows capture is wired today; png and jpeg export work, webp is not wired yet.'}
             </p>
           </div>
+          <div>
+            <h2>architecture</h2>
+            <p>
+              {isGlean
+                ? 'wails v2 desktop shell with a go backend watching local markdown files and a react + milkdown editor frontend.'
+                : 'go image pipeline for region, window, and fullscreen capture with live frame preview in react.'}
+            </p>
+          </div>
+          <div>
+            <h2>status</h2>
+            <p>
+              {isGlean
+                ? 'open source under gpl-3.0. real product captures are the next addition.'
+                : 'early work in progress under gpl-3.0. webp export and real captures are next.'}
+            </p>
+          </div>
         </section>
 
-        <footer className="cs-footer cs-reveal">
-          <Link
-            to={isGlean ? '/work/capiro' : '/work/glean'}
-            className="cs-next"
-            data-cursor-label="next"
-          >
-            <span className="mono">next project</span>
+        <footer className="cs-footer">
+          <Link to={isGlean ? '/work/capiro' : '/work/glean'} className="cs-next">
+            <span className="cs-next__label">next</span>
             <span className="cs-next__name">{isGlean ? 'capiro' : 'glean'}</span>
           </Link>
         </footer>

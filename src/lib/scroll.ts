@@ -1,12 +1,12 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { prefersReducedMotion } from './motion';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function initSmoothScroll(): () => void {
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced) {
+  if (prefersReducedMotion()) {
     return () => {};
   }
 
