@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { Cursor } from './components/Cursor';
 import { Loader } from './components/Loader';
 import { CaseStudy } from './pages/CaseStudy';
 import { Home } from './pages/Home';
@@ -17,7 +16,6 @@ export function App() {
 
   return (
     <BrowserRouter>
-      <Cursor />
       {!loaderDone ? (
         <Loader heroTitleRef={heroTitleRef} onComplete={() => setLoaderDone(true)} />
       ) : null}

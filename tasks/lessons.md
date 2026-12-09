@@ -1,2 +1,4 @@
 ﻿
 - 2026-12-08: during an approved deletion, the edit also swept in selectors adjacent to the target block because the oldString anchor spanned them. Rule: a deletion edit's oldString must contain only approved lines. Anchor the edit inside the approved block, never across its boundary. If a wider span was removed, restore before anything else and log the incident.
+- 2026-12-09: the owner corrected a mockup that pasted the whole charcoal drawing into layout cards. Rule: treat the owner's art as material for the visual language, never as a shortcut for a design. Do not drop the full image into a frame as a finished layout.
+- 2026-12-09: the owner then rejected cropping, zooming or blurring the render in any form, because a cropped version reads as a shortcut to a jury. Rule: use the artwork whole, or generate original material with code and new drawing. Never derive site textures, planes or details by cutting into the owner's render.
