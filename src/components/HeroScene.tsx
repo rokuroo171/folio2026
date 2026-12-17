@@ -86,38 +86,6 @@ function Room() {
   );
 }
 
-function Halo({
-  x,
-  y,
-  scale,
-  opacity,
-}: {
-  x: number;
-  y: number;
-  scale: number;
-  opacity: number;
-}) {
-  const texture = useMemo(() => {
-    const canvas = createSoftTexture('rgba(241,238,231,0.24)', 'rgba(241,238,231,0)', 512);
-    const t = new THREE.CanvasTexture(canvas);
-    t.needsUpdate = true;
-    return t;
-  }, []);
-  return (
-    <mesh position={[x, y, -0.9]} scale={[scale, scale, 1]} renderOrder={0}>
-      <planeGeometry args={[1, 1]} />
-      <meshBasicMaterial
-        map={texture}
-        transparent
-        opacity={opacity}
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-        toneMapped={false}
-      />
-    </mesh>
-  );
-}
-
 function Wordmark({ layout }: { layout: HeroLayout }) {
   const [fontReady, setFontReady] = useState(false);
   useEffect(() => {
@@ -146,7 +114,7 @@ function Wordmark({ layout }: { layout: HeroLayout }) {
   return (
     <mesh position={[layout.word.x, layout.word.y, layout.word.z]} rotation={[0, layout.word.rotY, 0]} renderOrder={2}>
       <planeGeometry args={[layout.word.w, layout.word.h]} />
-      <meshBasicMaterial map={texture} toneMapped={false} transparent={false} />
+      <meshBasicMaterial map={texture} toneMapped={false} transparent depthWrite={false} />
     </mesh>
   );
 }
@@ -230,7 +198,7 @@ function Paper({
     note.lookAt(state.camera.position);
     note.rotateZ(-0.04);
 
-    const reveal = THREE.MathUtils.smoothstep(curl.current, 0.68, 0.88);
+    const reveal = THREE.MathUtils.smoothstep(curl.current, 0.5, 0.7);
     noteMat.opacity = reveal;
     note.visible = reveal > 0.01;
   });
@@ -311,7 +279,7 @@ function Paper({
       </mesh>
 
       <mesh ref={noteRef} renderOrder={4} frustumCulled={false}>
-        <planeGeometry args={[layout.paper.w * 0.92, layout.paper.w * 0.32]} />
+        <planeGeometry args={[layout.paper.w * 1.05, layout.paper.w * 0.4]} />
         <meshBasicMaterial
           ref={noteMaterialRef}
           map={noteTexture}
@@ -556,8 +524,6 @@ export default function HeroScene({
       }}
     >
       <Room />
-      <Halo x={layout.word.x} y={layout.word.y} scale={layout.viewW * 0.72} opacity={0.75} />
-      <Halo x={layout.paper.x} y={layout.paper.y} scale={layout.paper.w * 3.4} opacity={0.5} />
       <Wordmark layout={layout} />
       <Paper layout={layout} curlRef={curlRef} />
       <Dust grains={grains} layout={layout} simRef={simRef} sweepAt={sweepAt} />

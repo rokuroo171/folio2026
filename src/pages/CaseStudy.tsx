@@ -1,5 +1,4 @@
-import { Fragment, useEffect } from 'react';
-import type { SyntheticEvent } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CASE_STUDIES } from '../lib/caseContent';
 import type { ProjectSlug } from '../data/projects';
@@ -12,11 +11,44 @@ function isProjectSlug(value: string): value is ProjectSlug {
   return Object.prototype.hasOwnProperty.call(CASE_STUDIES, value);
 }
 
-function handlePlateError(event: SyntheticEvent<HTMLImageElement>) {
-  const img = event.currentTarget;
-  if (img.dataset.fallback === '1') return;
-  img.dataset.fallback = '1';
-  img.src = '/work/app-placeholder.webp';
+function CasePlate({ slug, title, meta }: { slug: string; title: string; meta: string }) {
+  const [missing, setMissing] = useState(false);
+
+  return (
+    <figure className={`cs-plate${missing ? ' cs-plate--placeholder' : ''}`}>
+      {!missing ? (
+        <img
+          src={`/work/${slug}.webp`}
+          onError={() => setMissing(true)}
+          alt=""
+          width={1600}
+          height={1000}
+          decoding="async"
+        />
+      ) : (
+        <div className="cs-plate__placeholder" aria-hidden="true">
+          <div className="cs-plate__placeholder-inner">
+            <p className="cs-plate__placeholder-name">{title}</p>
+            <svg
+              className="cs-plate__placeholder-rule"
+              viewBox="0 0 320 12"
+              preserveAspectRatio="none"
+              focusable="false"
+            >
+              <path
+                d="M2 7.5C38 4.5 74 9.5 112 6.5C150 3.5 188 8.5 226 6C264 3.5 292 7 318 5.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+            <p className="cs-plate__placeholder-meta">{meta}</p>
+          </div>
+        </div>
+      )}
+    </figure>
+  );
 }
 
 export function CaseStudy({ slug }: CaseStudyProps) {
@@ -51,16 +83,33 @@ export function CaseStudy({ slug }: CaseStudyProps) {
           <h1 className="cs-title">{content.title}</h1>
           <p className="cs-tagline">{content.tagline}</p>
           <p className="cs-facts">
-            {content.facts.map((fact, i) => (
-              <Fragment key={fact}>
-                {i > 0 ? (
+            {content.facts.map((fact, i) => {
+              const isLast = i === content.facts.length - 1;
+              const chunk = (
+                <span className={isLast && content.facts.length > 1 ? 'cs-facts__item cs-facts__item--last' : 'cs-facts__item'}>
+                  {fact}
+                </span>
+              );
+              if (i === 0) return <Fragment key={fact}>{chunk}</Fragment>;
+              if (isLast) {
+                return (
+                  <span key={fact} className="cs-facts__tail">
+                    <span className="cs-facts__sep" aria-hidden="true">
+                      {' · '}
+                    </span>
+                    {chunk}
+                  </span>
+                );
+              }
+              return (
+                <Fragment key={fact}>
                   <span className="cs-facts__sep" aria-hidden="true">
                     {' · '}
                   </span>
-                ) : null}
-                <span>{fact}</span>
-              </Fragment>
-            ))}
+                  {chunk}
+                </Fragment>
+              );
+            })}
           </p>
           {content.repo ? (
             <p className="cs-repo">
@@ -71,16 +120,7 @@ export function CaseStudy({ slug }: CaseStudyProps) {
           ) : null}
         </header>
 
-        <figure className="cs-plate">
-          <img
-            src={`/work/${slug}.webp`}
-            onError={handlePlateError}
-            alt=""
-            width={1600}
-            height={1000}
-            decoding="async"
-          />
-        </figure>
+        <CasePlate key={slug} slug={slug} title={content.title} meta={content.facts.join(' / ')} />
 
         <div className="cs-body">
           {content.sections.map((section, i) => (

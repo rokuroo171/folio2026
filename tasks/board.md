@@ -62,3 +62,29 @@ L5 CV+footer | build exit 0 | React /cv and /cv/ routes in App.tsx shadow Astro 
 - All: npm.cmd run build -> exit 0
 - All: node tools/shoot.mjs --base http://127.0.0.1:5199 --out shots/gate2 --paths "/,/work/glean,/work/capiro,/work/raind,/work/rakka,/cv/,/nope" --wait 4500 --full 1 at 390 and 1440; LOOK at every PNG
 - Owner sign-off: wait for "magic word" before further build work
+
+## Final scout record 2026-12-17 (interrupted waves)
+
+Last commit: `75468b1 feat: rebuild portfolio with new hero, work, and art sections`
+
+Status: 21 modified, 7 untracked.
+
+Modified: cv/src/pages/index.astro, cv/src/styles/cv.css, index.html, public/cv/index.html, src/components/ArtStudio.tsx, src/components/ClosingHand.tsx, src/components/HeroScene.tsx, src/components/Work.tsx, src/components/closing/Cutscene.tsx, src/components/closing/Ember.tsx, src/components/hero/still.ts, src/lib/caseContent.ts, src/lib/dust.ts, src/lib/heroTextures.ts, src/pages/CaseStudy.tsx, src/pages/Cv.tsx, src/styles/base.css, src/styles/cv.css, src/styles/header.css, src/styles/notfound.css, src/styles/work.css.
+Untracked: public/fonts/, public/og-image.png, public/robots.txt, public/site.webmanifest, public/sitemap.xml, shots/, tools/make-og.mjs.
+
+Build: root vite build green. Astro CV stage of `npm run build:cv` failed with `ENOENT: no such file or directory, rename 'cv/dist/.prerender/_astro/bricolage-grotesque-latin-wght-normal.CSj8YlpE.woff2' -> 'cv/dist/_astro/...'` (astro/dist/core/build/static-build.js:365). Probable cause: a second subagent ran a build concurrently, racing on cv/dist. MUST re-verify solo when no worker is building.
+
+Track verdicts (interrupted waves 2026-12-17):
+- COMPLETE (reported by glm-5.3-flash frontend wave): src/styles/work.css (text-wrap balance on plate meta/case facts, 44px back-links/repo links), src/styles/base.css + header.css (44px targets, @font-face at /fonts/, three woff2 copied to public/fonts/), index.html (three broken /public/cv/_astro/ font preloads fixed to /fonts/), public/og-image.png 1200x630 charcoal/bone 21.8kB via tools/make-og.mjs, public/robots.txt + sitemap.xml (no /cv/) + site.webmanifest (name rakka., #0e0e0d) validated, src/styles/notfound.css (paper-light lift behind cut numerals, larger landmark labels with shadow, taller phone tools/stage caps).
+- COMPLETE: cv/src/styles/cv.css (screen ruled rows removed, print rules kept, --rule dead var removed), cv/src/pages/index.astro already clean from earlier pass, public/cv/index.html regenerated (noindex, email, copy verified).
+- COMPLETE (step-5-preview backend wave, in flight at record time): src/components/ClosingHand.tsx rewired off the old toggleable hi/close tear, src/components/hero/still.ts handwritten "there is more on the other side" on the still paper, src/lib/caseContent.ts raind facts (v0.3.0, no CGO, runs anywhere, MIT, four modes), src/components/ArtStudio.tsx, Cutscene.tsx, Ember.tsx edits.
+- HALF-FINISHED: src/components/Work.tsx + src/pages/CaseStudy.tsx: text fallbacks now replace the required owner placeholder plate; earlier TS6133 'projectMetaText' unused error was the failing point. Needs: charcoal-first placeholder plate that auto-swaps to public/work/<slug>.webp, no cream, no red, four alternating plates.
+- NEVER STARTED: screenshots at 390/1440 after these edits; QA checklist; mini-hero/creative-director critique; typography/atmosphere token pass (nemotron worker was quota-killed before writing).
+
+Resume order:
+1. Re-run `npm.cmd run build` solo (no other build running); if the astro ENOENT returns, remove cv/dist and cv/.astro, retry.
+2. Backend wave must land Work.tsx/CaseStudy placeholder plate contract (swap to /work/<slug>.webp).
+3. Start dev server 5199, shoot /, /work/glean|capiro|raind|rakka, /cv/, /nope at 390 and 1440, LOOK at every PNG (fonts now at /fonts/, so font loading must be confirmed).
+4. QA checklist on minimax: dead imports, half-baked placeholders, mobile 390, a11y tap targets, banned copy sweep (grep quiet/real/em dash/it's not across src and cv).
+5. Creative-director gap pass for "nominee/SOTM" tier, then a polish wave on whatever is still weak.
+6. Do not commit or push without owner sign-off.

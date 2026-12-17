@@ -1,239 +1,206 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion } from '../lib/motion';
+import {
+  ASCII_BOX,
+  ASCII_SRC,
+  ASCII_TIP,
+  HAND_BOX,
+  HAND_SRC,
+  HAND_TIP,
+  loadHandPaths,
+} from './closing/art';
+import { Cutscene } from './closing/Cutscene';
+import { Ember } from './closing/Ember';
+import { ArtStudio } from './ArtStudio';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const ADAM_SRC = '/art/Hand%20Frame%201.svg';
-const GOD_SRC = '/art/ASCII%20Frame%201.svg';
+const EMBER_HIT = 56;
+const SPREAD = 0.48;
+const ROT = 8;
+const EMBER_SCALE_MIN = 0.5;
 
-const ADAM_TIP_X = 0.995;
-const ADAM_TIP_Y = 0.35;
-const GOD_TIP_X = 0.01;
-const GOD_TIP_Y = 0.42;
+const HAND_TIP_X = `${(HAND_TIP.x * 100).toFixed(2)}%`;
+const HAND_TIP_Y = `${(HAND_TIP.y * 100).toFixed(2)}%`;
+const ASCII_TIP_X = `${(ASCII_TIP.x * 100).toFixed(2)}%`;
+const ASCII_TIP_Y = `${(ASCII_TIP.y * 100).toFixed(2)}%`;
 
-const SQUARE = 64;
-const SHARD_COUNT = 16;
-
-type Shard = { clip: string; x: number; y: number; rot: number; delay: number; tone: number };
-
-function makeShards(): Shard[] {
-  const out: Shard[] = [];
-  const step = 360 / SHARD_COUNT;
-  for (let i = 0; i < SHARD_COUNT; i++) {
-    const a0 = (i * step - 90) * (Math.PI / 180);
-    const a1 = ((i + 1) * step - 90) * (Math.PI / 180);
-    const inner = 2 + ((i * 7) % 5);
-    const outer = 68 + ((i * 37) % 30);
-    const p = (angle: number, r: number) =>
-      `${(50 + Math.cos(angle) * r).toFixed(2)}% ${(52 + Math.sin(angle) * r).toFixed(2)}%`;
-    const clip = `polygon(${p(a0, inner)}, ${p(a0 + 0.04, outer * 0.72)}, ${p(a0, outer)}, ${p((a0 + a1) / 2, outer + 14)}, ${p(a1, outer * 0.86)}, ${p(a1 - 0.03, outer)}, ${p(a1, inner)})`;
-    out.push({
-      clip,
-      x: Math.cos((a0 + a1) / 2) * (160 + (i % 4) * 40),
-      y: 220 + (i % 5) * 60,
-      rot: ((i % 2 ? 1 : -1) * (18 + (i % 3) * 14)),
-      delay: (i % 5) * 0.035,
-      tone: i % 4,
-    });
-  }
-  return out;
+function meetGap(width: number) {
+  return Math.min(76, Math.max(40, width * 0.05));
 }
 
-function drawGrit(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
-  ctx.clearRect(0, 0, w, h);
-  const cx = w * 0.5;
-  const cy = h * 0.52;
-  const fade = Math.max(0, 1 - t);
-  ctx.fillStyle = `rgba(28, 27, 25, ${fade * 0.9})`;
-  for (let i = 0; i < 420; i++) {
-    const a = (i * 137.5) * (Math.PI / 180);
-    const r = (i % 60) * 9 * (0.4 + t * 1.6);
-    const x = cx + Math.cos(a) * r;
-    const y = cy + Math.sin(a) * r + t * t * 140;
-    if (x < 0 || x > w || y < 0 || y > h) continue;
-    ctx.fillRect(x, y, 1 + (i % 2), 1 + (i % 3 === 0 ? 1 : 0));
-  }
-}
-
+// The closing: two hands that come close but never touch, one red ember held in
+// the gap. Touch runs the one-shot cutscene; the art side opens behind it and
+// never closes again.
 export function ClosingHand() {
   const wrapRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const adamRef = useRef<HTMLDivElement>(null);
   const godRef = useRef<HTMLDivElement>(null);
-  const squareRef = useRef<HTMLButtonElement>(null);
-  const paperRef = useRef<HTMLDivElement>(null);
-  const shardsRef = useRef<HTMLDivElement>(null);
-  const gritRef = useRef<HTMLCanvasElement>(null);
+  const emberRef = useRef<HTMLSpanElement>(null);
+  const studioRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
+  const [handPaths, setHandPaths] = useState<string[] | null>(null);
+  const [cutting, setCutting] = useState(false);
   const [opened, setOpened] = useState(false);
-  const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const reduced = useRef(prefersReducedMotion()).current;
 
-  const setHands = useCallback((p: number) => {
+  useEffect(() => {
+    let alive = true;
+    void loadHandPaths().then((paths) => {
+      if (alive) setHandPaths(paths);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const pose = useCallback((p: number) => {
     const adam = adamRef.current;
     const god = godRef.current;
-    const square = squareRef.current;
-    if (!adam || !god || !square) return;
+    const ember = emberRef.current;
+    if (!adam || !god || !ember) return;
     const e = p * p * (3 - 2 * p);
-    gsap.set(adam, { xPercent: (1 - e) * -48, yPercent: (1 - e) * 22, rotation: (1 - e) * -8, opacity: 0.35 + e * 0.65 });
-    gsap.set(god, { xPercent: (1 - e) * 48, yPercent: (1 - e) * -18, rotation: (1 - e) * 8, opacity: (1 - e) * 0.2 + e });
-    gsap.set(square, { opacity: e > 0.55 ? 1 : 0, scale: 0.7 + e * 0.3 });
+    const aw = adam.offsetWidth || 1;
+    const gw = god.offsetWidth || 1;
+    const ah = adam.offsetHeight || 1;
+    const gh = god.offsetHeight || 1;
+    const gap = meetGap(window.innerWidth);
+    gsap.set(adam, {
+      x: -((1 - e) * aw * SPREAD + e * gap * 0.5),
+      y: (1 - e) * ah * 0.22,
+      rotation: (1 - e) * -ROT,
+      opacity: 0.35 + e * 0.65,
+    });
+    gsap.set(god, {
+      x: (1 - e) * gw * SPREAD + e * gap * 0.5,
+      y: -(1 - e) * gh * 0.18,
+      rotation: (1 - e) * ROT,
+      opacity: 0.2 + e * 0.8,
+    });
+    const scale = EMBER_SCALE_MIN + e * (1 - EMBER_SCALE_MIN);
+    ember.style.setProperty('--ember-scale', scale.toFixed(3));
   }, []);
 
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
-    if (prefersReducedMotion()) {
-      setHands(1);
-      return;
-    }
+    pose(0);
+    if (reduced) return;
     const trigger = ScrollTrigger.create({
       trigger: wrap,
       start: 'top bottom',
       end: 'bottom bottom',
       scrub: true,
-      onUpdate: (self) => setHands(self.progress),
-      onRefresh: (self) => setHands(self.progress),
+      onUpdate: (self) => pose(self.progress),
+      onRefresh: (self) => pose(self.progress),
     });
-    setHands(trigger.progress);
-    return () => trigger.kill();
-  }, [setHands]);
+    triggerRef.current = trigger;
+    pose(trigger.progress);
+    return () => {
+      trigger.kill();
+      triggerRef.current = null;
+    };
+  }, [pose, reduced]);
 
-  const resetTear = useCallback(() => {
-    tlRef.current?.kill();
-    tlRef.current = null;
-    const paper = paperRef.current;
-    const shards = shardsRef.current;
-    const grit = gritRef.current;
-    if (paper) paper.hidden = true;
-    if (shards) {
-      shards.hidden = true;
-      shards.replaceChildren();
+  const start = useCallback(() => {
+    if (cutting || opened) return;
+    triggerRef.current?.kill();
+    triggerRef.current = null;
+    const stage = stageRef.current;
+    if (stage && !reduced) {
+      gsap.to(stage, { opacity: 0, duration: 0.3, ease: 'power2.out', overwrite: true });
     }
-    if (grit) {
-      grit.hidden = true;
-      const ctx = grit.getContext('2d');
-      if (ctx) ctx.clearRect(0, 0, grit.width, grit.height);
+    if (reduced || (handPaths !== null && handPaths.length === 0)) {
+      setOpened(true);
+      return;
     }
-    if (squareRef.current) squareRef.current.style.opacity = '1';
-    setOpened(false);
+    setCutting(true);
+  }, [cutting, opened, reduced, handPaths]);
+
+  const reveal = useCallback(() => {
+    setCutting(false);
+    setOpened(true);
   }, []);
 
-  const tear = useCallback(() => {
-    const paper = paperRef.current;
-    const shards = shardsRef.current;
-    const grit = gritRef.current;
-    if (!paper || !shards || !grit) return;
-    if (opened) {
-      resetTear();
-      return;
-    }
-    setOpened(true);
-    paper.hidden = false;
-    shards.hidden = false;
-    grit.hidden = false;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    grit.width = Math.round(w * dpr);
-    grit.height = Math.round(h * dpr);
-    const ctx = grit.getContext('2d');
-    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  useLayoutEffect(() => {
+    if (!opened) return;
+    const studio = studioRef.current;
+    if (!studio) return;
+    const top = Math.max(0, studio.getBoundingClientRect().top + window.scrollY);
+    window.scrollTo(0, top);
+    window.dispatchEvent(new Event('scroll'));
+    ScrollTrigger.refresh();
+  }, [opened]);
 
-    if (prefersReducedMotion()) {
-      shards.hidden = true;
-      grit.hidden = true;
-      if (squareRef.current) squareRef.current.style.opacity = '0';
-      return;
-    }
-
-    shards.replaceChildren();
-    const pieces = makeShards();
-    const nodes = pieces.map((s) => {
-      const el = document.createElement('div');
-      el.className = `closing__shard closing__shard--t${s.tone}`;
-      el.style.clipPath = s.clip;
-      shards.appendChild(el);
-      return el;
-    });
-
-    const state = { t: 0 };
-    const tl = gsap.timeline({ onComplete: () => {
-      shards.hidden = true;
-      if (grit) grit.hidden = true;
-    } });
-    pieces.forEach((s, i) => {
-      tl.to(nodes[i], {
-        x: s.x,
-        y: s.y,
-        rotation: s.rot,
-        opacity: 0,
-        duration: 1.6,
-        ease: 'power2.in',
-      }, s.delay);
-    });
-    tl.to(state, {
-      t: 1,
-      duration: 1.6,
-      ease: 'none',
-      onUpdate: () => {
-        if (ctx) drawGrit(ctx, w, h, state.t);
-      },
-    }, 0);
-    tl.to(squareRef.current, { opacity: 0, duration: 0.3 }, 0);
-    tlRef.current = tl;
-  }, [opened, resetTear]);
-
-  useEffect(() => {
-    const onKey = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape' && opened) resetTear();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [opened, resetTear]);
+  if (opened) {
+    return (
+      <section
+        ref={studioRef}
+        id="contact"
+        className="closing--studio"
+        aria-labelledby="closing-heading"
+        style={{ minHeight: '100dvh', display: 'grid', alignContent: 'center' }}
+      >
+        <h2 id="closing-heading" className="sr-only">
+          contact
+        </h2>
+        <ArtStudio />
+      </section>
+    );
+  }
 
   return (
-    <section id="contact" ref={wrapRef} className="closing" aria-labelledby="closing-heading">
-      <h2 id="closing-heading" className="sr-only">say hi</h2>
-      <div className="closing__stage">
-        <div ref={adamRef} className="closing__hand-wrap closing__hand-wrap--adam">
-          <img
-            className="closing__hand"
-            src={ADAM_SRC}
-            width={663}
-            height={330}
-            alt=""
-            aria-hidden="true"
-            style={{ transform: `translate(-${ADAM_TIP_X * 100}%, -${ADAM_TIP_Y * 100}%)` }}
-          />
+    <>
+      <section id="contact" ref={wrapRef} className="closing" aria-labelledby="closing-heading">
+        <h2 id="closing-heading" className="sr-only">
+          contact
+        </h2>
+        <div ref={stageRef} className="closing__stage">
+          <div ref={adamRef} className="closing__hand-wrap closing__hand-wrap--adam">
+            <img
+              className="closing__hand"
+              src={HAND_SRC}
+              width={HAND_BOX.w}
+              height={HAND_BOX.h}
+              alt=""
+              aria-hidden="true"
+              style={{ transform: `translate(-${HAND_TIP_X}, -${HAND_TIP_Y})` }}
+            />
+          </div>
+          <div ref={godRef} className="closing__hand-wrap closing__hand-wrap--god">
+            <img
+              className="closing__hand"
+              src={ASCII_SRC}
+              width={ASCII_BOX.w}
+              height={ASCII_BOX.h}
+              alt=""
+              aria-hidden="true"
+              style={{ transform: `translate(-${ASCII_TIP_X}, -${ASCII_TIP_Y})` }}
+            />
+          </div>
+          <span
+            ref={emberRef}
+            className="closing__ember"
+            style={{
+              position: 'absolute',
+              left: 'var(--meet-x)',
+              top: 'var(--meet-y)',
+              width: EMBER_HIT,
+              height: EMBER_HIT,
+              display: 'grid',
+              placeItems: 'center',
+              transform: 'translate(-50%, -50%) scale(var(--ember-scale, 1))',
+              zIndex: 3,
+            }}
+          >
+            <Ember onActivate={start} reduced={reduced} />
+          </span>
         </div>
-        <div ref={godRef} className="closing__hand-wrap closing__hand-wrap--god">
-          <img
-            className="closing__hand"
-            src={GOD_SRC}
-            width={687}
-            height={404}
-            alt=""
-            aria-hidden="true"
-            style={{ transform: `translate(-${GOD_TIP_X * 100}%, -${GOD_TIP_Y * 100}%)` }}
-          />
-        </div>
-        <button
-          ref={squareRef}
-          type="button"
-          className="closing__square"
-          aria-label={opened ? 'close the other side' : 'open the other side'}
-          onClick={tear}
-          style={{
-            left: `calc(var(--meet-x) - ${SQUARE / 2}px)`,
-            top: `calc(var(--meet-y) - ${SQUARE / 2}px)`,
-          }}
-        >
-          <span className="closing__square-label">{opened ? 'close' : 'hi'}</span>
-        </button>
-        <div ref={paperRef} className="closing__paper" hidden aria-hidden="true" />
-        <div ref={shardsRef} className="closing__shards" hidden aria-hidden="true" />
-        <canvas ref={gritRef} className="closing__grit" hidden aria-hidden="true" />
-      </div>
-    </section>
+      </section>
+      {cutting ? <Cutscene handPaths={handPaths} onDone={reveal} /> : null}
+    </>
   );
 }

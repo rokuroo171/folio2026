@@ -86,13 +86,20 @@ export const CASE_STUDIES: Record<ProjectSlug, CaseStudyContent> = {
     slug: 'raind',
     title: 'raind',
     tagline: 'a terminal weather screensaver written in go.',
-    facts: ['go', 'mit'],
+    facts: [
+      'go',
+      'mit',
+      'four modes: rain, thunder, snow, meteor shower',
+      'single static binary, no cgo, runs anywhere',
+      'release v0.3.0',
+    ],
     repo: { href: 'https://github.com/rokuroo171/raind', label: 'github.com/rokuroo171/raind' },
     sections: [
       {
         body: [
-          'raind has four modes: rain, thunder, snow and meteor shower.',
-          'it builds as a single static binary with no cgo, so it runs anywhere.',
+          'raind is a terminal weather screensaver written in go. it has four modes: rain, thunder, snow and meteor shower.',
+          'it builds as a single static binary with no cgo, so the same file runs anywhere without a toolchain or shared libraries on the host.',
+          'the repository assets hold the preview loop for each mode. the current release is v0.3.0, under the mit licence.',
         ],
       },
     ],

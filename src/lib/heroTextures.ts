@@ -6,7 +6,7 @@ const TAN_HALF = Math.tan((HERO_CAM.fov * Math.PI) / 360);
 
 export const WORD_TEX = { w: 2048, h: 620 } as const;
 export const PAPER_TEX = { w: 1024, h: 1320 } as const;
-export const NOTE_TEX = { w: 1200, h: 420 } as const;
+export const NOTE_TEX = { w: 1040, h: 400 } as const;
 
 export interface HeroBox {
   x: number;
@@ -38,10 +38,10 @@ export function heroLayout(width: number, height: number): HeroLayout {
   const mobile = width <= 720 || aspect < 0.92;
 
   if (mobile) {
-    const wordW = viewW * 0.86;
+    const wordW = viewW * 0.9;
     const wordH = wordW * (WORD_TEX.h / WORD_TEX.w);
-    const paperW = viewW * 0.68;
-    const paperH = paperW * 1.31;
+    const paperW = viewW * 0.52;
+    const paperH = paperW * 1.2;
     return {
       width,
       height,
@@ -49,11 +49,11 @@ export function heroLayout(width: number, height: number): HeroLayout {
       mobile,
       viewH,
       viewW,
-      word: { x: 0, y: 1.1, z: 0, w: wordW, h: wordH, rotY: 0 },
-      paper: { x: 0.04, y: -0.66, z: 0, w: paperW, h: paperH, rotY: 0.06 },
-      curlRadius: paperW * 0.58,
-      restCurl: 0.46,
-      hoverCurl: 0.94,
+      word: { x: 0, y: 1.12, z: 0, w: wordW, h: wordH, rotY: 0 },
+      paper: { x: 0.02, y: -0.78, z: 0, w: paperW, h: paperH, rotY: 0.05 },
+      curlRadius: paperW * 0.62,
+      restCurl: 0.74,
+      hoverCurl: 1,
     };
   }
 
@@ -248,9 +248,9 @@ export function createNoteTexture(): HTMLCanvasElement {
   ctx.fillStyle = '#2d2b27';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '400 96px "Caveat Variable", "Caveat", cursive';
-  ctx.fillText('there is more', 0, -92);
-  ctx.fillText('on the other side', 0, 34);
+  ctx.font = '400 112px "Caveat Variable", "Caveat", cursive';
+  ctx.fillText('there is more', 0, -78);
+  ctx.fillText('on the other side', 0, 48);
   ctx.restore();
   return canvas;
 }

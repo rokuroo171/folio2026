@@ -214,6 +214,24 @@ function paintPaper(ctx: CanvasRenderingContext2D, layout: HeroLayout) {
   ctx.lineWidth = Math.max(1, f * 0.008);
   ctx.stroke();
 
+  // the handwritten note, drawn over the curled corner the way the 3D scene
+  // billboards its note plane there
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, w, h);
+  ctx.clip();
+
+  const noteSize = Math.max(11, w * 0.081);
+  ctx.translate(w * 0.33, h * 0.8 + noteSize * 0.18);
+  ctx.rotate(-0.04);
+  ctx.fillStyle = '#2d2b27';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `400 ${noteSize.toFixed(1)}px "Caveat Variable", "Caveat", cursive`;
+  ctx.fillText('there is more', 0, -noteSize * 0.7);
+  ctx.fillText('on the other side', 0, noteSize * 0.43);
+  ctx.restore();
+
   ctx.restore();
 }
 

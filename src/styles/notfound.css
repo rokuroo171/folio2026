@@ -17,7 +17,7 @@
   position: relative;
   flex: 1 1 auto;
   width: 100%;
-  min-height: clamp(340px, calc(100dvh - var(--nav-h) - 15rem), 920px);
+  min-height: clamp(340px, calc(100dvh - var(--nav-h) - 15rem), 860px);
   overflow: hidden;
   background: #131210;
   touch-action: pinch-zoom;
@@ -30,6 +30,23 @@
   position: absolute;
   inset: 0;
   touch-action: pinch-zoom;
+}
+
+/* Soft paper light behind the cut numerals. The numerals are carved dark
+   into the charcoal, so the sheet lifts a step under them to keep the
+   grooves legible at 390 and 1440. */
+.not-found__sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    58% 30% at 50% 33%,
+    rgba(241, 238, 231, 0.1) 0%,
+    rgba(241, 238, 231, 0.032) 58%,
+    rgba(241, 238, 231, 0) 100%
+  );
+  pointer-events: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -88,7 +105,8 @@
   font-family: var(--font-hand);
   font-size: clamp(1.35rem, 2vw, 1.7rem);
   line-height: 1;
-  color: rgba(241, 238, 231, 0.86);
+  color: var(--bone);
+  text-shadow: 0 1px 8px rgba(6, 6, 5, 0.9);
   transform: rotate(-6deg);
   pointer-events: none;
   animation: nf-warm 2.4s ease both;
@@ -143,11 +161,12 @@
   left: 50%;
   transform: translateX(-50%);
   font-family: var(--font-hand);
-  font-size: clamp(1.05rem, 1.6vw, 1.32rem);
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-  color: rgba(241, 238, 231, 0.92);
+  color: var(--bone);
+  text-shadow: 0 1px 10px rgba(6, 6, 5, 0.95), 0 0 3px rgba(6, 6, 5, 0.55);
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 4px;
@@ -541,8 +560,12 @@
 }
 
 @media (max-width: 720px) {
+  .not-found {
+    --nf-bar: 92px;
+  }
+
   .not-found__stage {
-    min-height: clamp(340px, calc(100dvh - var(--nav-h) - 14.5rem), 680px);
+    min-height: clamp(340px, calc(100dvh - var(--nav-h) - 15.5rem), 640px);
   }
 
   .not-found__intro {
@@ -556,6 +579,24 @@
 
   .not-found__copy {
     font-size: 0.95rem;
+  }
+
+  .not-found__home {
+    font-size: 1.125rem;
+  }
+
+  .not-found__tool {
+    min-height: 64px;
+    min-width: 68px;
+  }
+
+  .not-found__tool-glyph {
+    width: 42px;
+    height: 42px;
+  }
+
+  .not-found__tool-name {
+    font-size: 0.875rem;
   }
 
   .not-found__hand {

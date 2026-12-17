@@ -6,7 +6,7 @@ interface ArtStudioProps {
 
 export function ArtStudio({ mode }: ArtStudioProps) {
   const rootClass = mode === 'peek' ? 'studio studio--peek' : 'studio';
-  return (
+  const studio = (
     <div className={rootClass}>
       <figure className="studio__dove">
         <img className="studio__dove-img" src={DOVE_SRC} alt="" draggable={false} />
@@ -42,4 +42,18 @@ export function ArtStudio({ mode }: ArtStudioProps) {
       </div>
     </div>
   );
+
+  // The peek sits behind the burst, dimmed until the hole opens onto it.
+  if (mode === 'peek') {
+    return (
+      <div
+        className="studio__peek"
+        style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', opacity: 0.5, pointerEvents: 'none' }}
+      >
+        {studio}
+      </div>
+    );
+  }
+
+  return studio;
 }

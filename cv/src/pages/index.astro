@@ -62,13 +62,18 @@ const projects = [
 
     <main class="cv" id="main">
       <section class="intro">
-        <h1 class="intro__mark">rakka.</h1>
-        <p class="intro__lede">self-taught developer who draws. i build tools for myself and keep the ones that hold up.</p>
-        <p class="intro__note">i am available for work</p>
+        <div class="intro__main">
+          <h1 class="intro__mark">rakka.</h1>
+          <p class="intro__lede">self-taught developer who draws. i build tools for myself and keep the ones that hold up.</p>
+        </div>
+        <div class="intro__side">
+          <p class="intro__note">i am available for work</p>
+          <p class="intro__fact">english, and based in indonesia.</p>
+        </div>
       </section>
 
       <section class="block" aria-labelledby="projects-heading">
-        <h2 class="label" id="projects-heading">projects</h2>
+        <h2 class="work-word" id="projects-heading">work</h2>
         <ul class="projects">
           {
             projects.map((project) => (
@@ -98,7 +103,7 @@ const projects = [
 
       <section class="block block--facts" aria-labelledby="skills-heading">
         <div class="fact">
-          <h2 class="label" id="skills-heading">skills</h2>
+          <h2 class="fact__title" id="skills-heading">skills</h2>
           <dl class="skills">
             <div class="skills__row">
               <dt>languages</dt>
@@ -111,17 +116,15 @@ const projects = [
           </dl>
         </div>
         <div class="fact">
-          <h2 class="label">education</h2>
+          <h2 class="fact__title">education</h2>
           <p class="fact__line">
             self-taught, no formal degree. every project above started as something i wanted to use, and the stack is what i picked up making it work.
           </p>
         </div>
       </section>
 
-      <p class="plain">english, and based in indonesia.</p>
-
       <section class="contact" id="contact" aria-labelledby="contact-heading">
-        <h2 class="label" id="contact-heading">contact</h2>
+        <h2 class="contact__title" id="contact-heading">contact</h2>
         <a class="contact__mail" href={`mailto:${email}`}>{email}</a>
         <a class="contact__link" href={linkedin} target="_blank" rel="noopener noreferrer">linkedin.com/in/m-rakka</a>
       </section>

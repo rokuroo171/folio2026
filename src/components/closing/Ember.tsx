@@ -236,13 +236,90 @@ export function Ember({ onActivate, reduced }: EmberProps) {
       className="ember"
       aria-label="touch the ember to open the studio"
       onClick={onActivate}
+      style={{
+        position: 'relative',
+        display: 'grid',
+        placeItems: 'center',
+        width: '100%',
+        height: '100%',
+        padding: 0,
+        border: 'none',
+        background: 'transparent',
+        cursor: 'pointer',
+        touchAction: 'manipulation',
+        WebkitTapHighlightColor: 'transparent',
+      }}
     >
-      <span className="ember__pulse" aria-hidden="true">
-        <span className="ember__halo ember__halo--wide" />
-        <span className="ember__halo" />
-        <span className="ember__core" />
+      <span
+        className="ember__pulse"
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          transform: 'translate(var(--lean-x, 0px), var(--lean-y, 0px))',
+        }}
+      >
+        <span
+          className="ember__halo ember__halo--wide"
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: '50%',
+            width: 44,
+            height: 44,
+            marginLeft: -22,
+            marginTop: -22,
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(164, 40, 46, 0.34) 0%, rgba(164, 40, 46, 0) 68%)',
+          }}
+        />
+        <span
+          className="ember__halo"
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: '50%',
+            width: 24,
+            height: 24,
+            marginLeft: -12,
+            marginTop: -12,
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(200, 62, 56, 0.6) 0%, rgba(164, 40, 46, 0) 70%)',
+          }}
+        />
+        <span
+          className="ember__core"
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: '50%',
+            width: 12,
+            height: 12,
+            marginLeft: -6,
+            marginTop: -6,
+            borderRadius: '50%',
+            background: 'var(--red, #a4282e)',
+            boxShadow: '0 0 10px 2px rgba(164, 40, 46, 0.6)',
+          }}
+        />
       </span>
-      <canvas ref={canvasRef} className="ember__fx" width={HALF * 4} height={HALF * 4} aria-hidden="true" />
+      <canvas
+        ref={canvasRef}
+        className="ember__fx"
+        width={HALF * 4}
+        height={HALF * 4}
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          left: '50%',
+          top: '50%',
+          width: HALF * 2,
+          height: HALF * 2,
+          marginLeft: -HALF,
+          marginTop: -HALF,
+          pointerEvents: 'none',
+        }}
+      />
     </button>
   );
 }

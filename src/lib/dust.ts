@@ -135,7 +135,8 @@ export function drawStill(
 ) {
   const { sparse = false, swept = true } = options;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, width, height);
+  // no clear here: the caller paints the room, wordmark and paper first, and
+  // this layer only adds dust over them
 
   const aspect = width / height;
   const points = sim.trail;

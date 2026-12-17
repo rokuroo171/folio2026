@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import gsap from 'gsap';
 import { ArtStudio } from '../ArtStudio';
 import {
@@ -21,6 +21,32 @@ const ROWS = 15;
 const TAU = Math.PI * 2;
 const HAND_ROT = 4.2;
 const ASCII_ROT = -4.2;
+
+// Overlay geometry mirrors the resting closing stage in closing.css: meet point
+// and hand widths, phone values included. These inline values are fallbacks for
+// the closing.css pass and can be lifted into it.
+const PHONE = typeof window !== 'undefined' && window.innerWidth <= 720;
+const MEET_X = '50%';
+const MEET_Y = PHONE ? '46%' : '52%';
+const HAND_W = PHONE ? '86vw' : 'clamp(360px, 46vw, 760px)';
+const HAND_TIP_X = `${(HAND_TIP.x * 100).toFixed(2)}%`;
+const HAND_TIP_Y = `${(HAND_TIP.y * 100).toFixed(2)}%`;
+const ASCII_TIP_X = `${(ASCII_TIP.x * 100).toFixed(2)}%`;
+const ASCII_TIP_Y = `${(ASCII_TIP.y * 100).toFixed(2)}%`;
+
+const ringStyle: CSSProperties = {
+  position: 'absolute',
+  left: MEET_X,
+  top: MEET_Y,
+  width: 120,
+  height: 120,
+  marginLeft: -60,
+  marginTop: -60,
+  borderRadius: '50%',
+  border: '2px solid rgba(241, 238, 231, 0.85)',
+  opacity: 0,
+  pointerEvents: 'none',
+};
 
 interface CutsceneProps {
   handPaths: string[] | null;
@@ -247,6 +273,10 @@ export function Cutscene({ handPaths, onDone }: CutsceneProps) {
       onComplete: () => onDoneRef.current(),
     });
 
+    // the resting stage fades out under this overlay; crossfade so the hands
+    // hand over without a cut
+    const fade = gsap.fromTo(root, { opacity: 0 }, { opacity: 1, duration: 0.28, ease: 'power2.out' });
+
     // 0 to 1.6 s: charcoal hand inks in, wrist first, index finger last
     HAND_ORDER.forEach((idx) => {
       const path = inkPaths[idx];
@@ -358,6 +388,7 @@ export function Cutscene({ handPaths, onDone }: CutsceneProps) {
       alive = false;
       cancelAnimationFrame(raf);
       tl.kill();
+      fade.kill();
       burst?.destroy();
       ember.classList.remove('is-flare');
       stage.style.transform = '';
@@ -369,17 +400,29 @@ export function Cutscene({ handPaths, onDone }: CutsceneProps) {
   }, [handPaths]);
 
   return (
-    <div className="cut" ref={rootRef} role="dialog" aria-modal="true" aria-label="the moment of touch">
+    <div
+      className="cut"
+      ref={rootRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="the moment of touch"
+      style={{ position: 'fixed', inset: 0, zIndex: 90, background: 'var(--ground)' }}
+    >
       <ArtStudio mode="peek" />
-      <canvas className="cut__front" aria-hidden="true" />
-      <div className="cut__stage hands" aria-hidden="true">
-        <div className="cut__charcoal">
-          <div className="cut__hand-a">
+      <canvas
+        className="cut__front"
+        aria-hidden="true"
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+      />
+      <div className="cut__stage hands" aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+        <div className="cut__charcoal" style={{ position: 'absolute', left: MEET_X, top: MEET_Y, width: HAND_W }}>
+          <div className="cut__hand-a" style={{ transform: `translate(-${HAND_TIP_X}, -${HAND_TIP_Y})` }}>
             <svg
               className="cut__ink-svg"
               viewBox={`0 0 ${HAND_BOX.w} ${HAND_BOX.h}`}
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
+              style={{ display: 'block', width: '100%', height: 'auto' }}
             >
               {(handPaths || []).map((d, i) => (
                 <path
@@ -400,18 +443,30 @@ export function Cutscene({ handPaths, onDone }: CutsceneProps) {
           </div>
         </div>
 
-        <div className="cut__ascii">
+        <div
+          className="cut__ascii"
+          style={{
+            position: 'absolute',
+            left: MEET_X,
+            top: MEET_Y,
+            width: HAND_W,
+            transform: `translate(-${ASCII_TIP_X}, -${ASCII_TIP_Y})`,
+          }}
+        >
           <div className="cut__ascii-move">
-            <div className="cut__tiles">
+            <div className="cut__tiles" style={{ position: 'absolute', inset: 0 }}>
               {tiles.map((t) => (
                 <div
                   key={`${t.col}-${t.row}`}
                   className="cut__tile"
                   style={{
+                    position: 'absolute',
                     left: `${(t.col / COLS) * 100}%`,
                     top: `${(t.row / ROWS) * 100}%`,
                     width: `${100 / COLS + 0.12}%`,
                     height: `${100 / ROWS + 0.16}%`,
+                    backgroundImage: `url(${ASCII_SRC})`,
+                    backgroundRepeat: 'no-repeat',
                     backgroundSize: `${COLS * 100}% ${ROWS * 100}%`,
                     backgroundPosition: `${(t.col / (COLS - 1)) * 100}% ${(t.row / (ROWS - 1)) * 100}%`,
                   }}
@@ -425,21 +480,67 @@ export function Cutscene({ handPaths, onDone }: CutsceneProps) {
               height={ASCII_BOX.h}
               alt=""
               draggable={false}
+              style={{ display: 'block', width: '100%', height: 'auto' }}
             />
           </div>
         </div>
 
-        <canvas className="cut__glyphs" aria-hidden="true" />
+        <canvas
+          className="cut__glyphs"
+          aria-hidden="true"
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+        />
 
-        <div className="cut-ember">
-          <span className="cut-ember__pulse">
-            <span className="cut-ember__halo" />
-            <span className="cut-ember__core" />
+        <div className="cut-ember" style={{ position: 'absolute', left: MEET_X, top: MEET_Y }}>
+          <span className="cut-ember__pulse" style={{ position: 'absolute', inset: 0 }}>
+            <span
+              className="cut-ember__halo"
+              style={{
+                position: 'absolute',
+                left: -16,
+                top: -16,
+                width: 32,
+                height: 32,
+                borderRadius: '50%',
+                background: 'radial-gradient(circle, rgba(200, 62, 56, 0.55) 0%, rgba(164, 40, 46, 0) 70%)',
+              }}
+            />
+            <span
+              className="cut-ember__core"
+              style={{
+                position: 'absolute',
+                left: -6,
+                top: -6,
+                width: 12,
+                height: 12,
+                borderRadius: '50%',
+                background: 'var(--red, #a4282e)',
+                boxShadow: '0 0 12px 3px rgba(164, 40, 46, 0.65)',
+              }}
+            />
           </span>
-          <span className="cut-ember__ring" />
+          <span
+            className="cut-ember__ring"
+            style={{
+              position: 'absolute',
+              left: -40,
+              top: -40,
+              width: 80,
+              height: 80,
+              borderRadius: '50%',
+              border: '2px solid rgba(164, 40, 46, 0.9)',
+              opacity: 0,
+            }}
+          />
         </div>
-        <span className="cut-ring cut-ring--a" />
-        <span className="cut-ring cut-ring--b" />
+        <span
+          className="cut-ring cut-ring--a"
+          style={ringStyle}
+        />
+        <span
+          className="cut-ring cut-ring--b"
+          style={ringStyle}
+        />
       </div>
     </div>
   );
