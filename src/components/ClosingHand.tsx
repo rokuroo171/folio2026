@@ -1,355 +1,238 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion } from '../lib/motion';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// The Creation of Adam. God's hand reaches down from the top right, taut;
-// Adam's hand reaches up from the bottom left, limp. Both are built from
-// deliberate landmarks and draw themselves in over scroll (stroke scrub).
-// The red square sits in the fingertip gap and is the Contact button.
+const ADAM_SRC = '/art/Hand%20Frame%201.svg';
+const GOD_SRC = '/art/ASCII%20Frame%201.svg';
 
-// Pixel-block hand (God / developer) on a 24x12 grid, reaching left from top-right.
-// Index tip sits at col 0, row 5 -> ~(4, 66) in viewBox 0 0 288 144.
-const PIXEL_HAND_CELLS: Array<[number, number, number?]> = [
-  // Wrist & forearm (cols 18..23, rows 1..7)
-  [18, 2], [19, 2], [20, 1], [21, 1], [22, 1], [23, 1],
-  [18, 3], [19, 3], [20, 2], [21, 2], [22, 2], [23, 2],
-  [18, 4], [19, 4], [20, 3], [21, 3], [22, 3], [23, 3],
-  [18, 5], [19, 5], [20, 4], [21, 4], [22, 4], [23, 4],
-  [19, 6], [20, 5], [21, 5], [22, 5], [23, 5],
-  [20, 6], [21, 6], [22, 6], [23, 6],
-  // Palm (cols 12..17, rows 2..8)
-  [14, 3], [15, 3], [16, 3], [17, 3],
-  [12, 4], [13, 4], [14, 4], [15, 4], [16, 4], [17, 4],
-  [11, 5], [12, 5], [13, 5], [14, 5], [15, 5], [16, 5], [17, 5],
-  [12, 6], [13, 6], [14, 6], [15, 6], [16, 6], [17, 6],
-  [13, 7], [14, 7], [15, 7], [16, 7], [17, 7],
-  [15, 8], [16, 8], [17, 8],
-  // Outstretched index finger (cols 0..10, row 5)
-  [0, 5, 1], [1, 5, 1], [2, 5, 1], [3, 5], [4, 5], [5, 5], [6, 5], [7, 5], [8, 5], [9, 5], [10, 5],
-  // Curled middle, ring, little fingers below palm
-  [8, 7], [9, 7], [10, 7], [11, 7],
-  [9, 8], [10, 8], [11, 8], [12, 8],
-  [11, 9], [12, 9], [13, 9], [14, 9],
-  // Thumb tucked below
-  [12, 10], [13, 10], [14, 10],
-];
+const ADAM_TIP_X = 0.995;
+const ADAM_TIP_Y = 0.35;
+const GOD_TIP_X = 0.01;
+const GOD_TIP_Y = 0.42;
 
-function PixelHandSvg() {
-  const cell = 12;
-  return (
-    <svg viewBox="0 0 288 144" className="closing-hand__svg" aria-hidden="true" focusable="false">
-      {PIXEL_HAND_CELLS.map(([c, r, accent], i) => (
-        <rect
-          key={i}
-          x={c * cell + 1}
-          y={r * cell + 1}
-          width={cell - 2}
-          height={cell - 2}
-          fill={accent ? 'var(--red)' : 'var(--bone)'}
-          opacity={accent ? 0.95 : 0.88}
-        />
-      ))}
-    </svg>
-  );
+const SQUARE = 64;
+const SHARD_COUNT = 16;
+
+type Shard = { clip: string; x: number; y: number; rot: number; delay: number; tone: number };
+
+function makeShards(): Shard[] {
+  const out: Shard[] = [];
+  const step = 360 / SHARD_COUNT;
+  for (let i = 0; i < SHARD_COUNT; i++) {
+    const a0 = (i * step - 90) * (Math.PI / 180);
+    const a1 = ((i + 1) * step - 90) * (Math.PI / 180);
+    const inner = 2 + ((i * 7) % 5);
+    const outer = 68 + ((i * 37) % 30);
+    const p = (angle: number, r: number) =>
+      `${(50 + Math.cos(angle) * r).toFixed(2)}% ${(52 + Math.sin(angle) * r).toFixed(2)}%`;
+    const clip = `polygon(${p(a0, inner)}, ${p(a0 + 0.04, outer * 0.72)}, ${p(a0, outer)}, ${p((a0 + a1) / 2, outer + 14)}, ${p(a1, outer * 0.86)}, ${p(a1 - 0.03, outer)}, ${p(a1, inner)})`;
+    out.push({
+      clip,
+      x: Math.cos((a0 + a1) / 2) * (160 + (i % 4) * 40),
+      y: 220 + (i % 5) * 60,
+      rot: ((i % 2 ? 1 : -1) * (18 + (i % 3) * 14)),
+      delay: (i % 5) * 0.035,
+      tone: i % 4,
+    });
+  }
+  return out;
 }
 
-// Adam: viewBox 0 0 311.6 121, index tip at ~(310, 97).
-const ADAM_D = [
-  // Wrist top -> forearm -> wrist droop -> index top edge -> rounded tip -> index underside
-  'M 0 4 C 52 10 104 22 148 36 C 172 44 194 52 214 58 C 246 68 278 82 304 92 C 311 95 311 101 304 100 C 278 96 248 86 218 76',
-  // Draped curled fingers + thumb + wrist underside
-  'M 218 76 C 236 88 256 100 274 110 C 280 113 282 109 276 103 C 264 92 250 82 238 74 M 228 84 C 236 96 240 108 238 116 C 236 121 230 119 226 112 C 222 104 216 96 210 90 C 194 94 174 88 154 76 C 106 58 54 48 0 44',
-  // Two interior creases: wrist tendon + palm fold
-  'M 96 34 C 124 42 150 52 172 64',
-  'M 184 68 C 198 74 210 80 220 84',
-].join(' ');
-
-function HandSvg(props: { id: string; d: string; w: number; h: number; strokeWidth: number }) {
-  return (
-    <svg
-      viewBox={`0 0 ${props.w} ${props.h}`}
-      className="closing-hand__svg"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <defs>
-        <filter id={`charcoal-${props.id}`} x="-8%" y="-8%" width="116%" height="116%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" result="n" />
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="5" />
-        </filter>
-      </defs>
-      <g filter={`url(#charcoal-${props.id})`}>
-        <path
-          className="closing-hand__contour"
-          d={props.d}
-          pathLength={1}
-          fill="none"
-          style={{ strokeWidth: props.strokeWidth }}
-        />
-      </g>
-    </svg>
-  );
+function drawGrit(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
+  ctx.clearRect(0, 0, w, h);
+  const cx = w * 0.5;
+  const cy = h * 0.52;
+  const fade = Math.max(0, 1 - t);
+  ctx.fillStyle = `rgba(28, 27, 25, ${fade * 0.9})`;
+  for (let i = 0; i < 420; i++) {
+    const a = (i * 137.5) * (Math.PI / 180);
+    const r = (i % 60) * 9 * (0.4 + t * 1.6);
+    const x = cx + Math.cos(a) * r;
+    const y = cy + Math.sin(a) * r + t * t * 140;
+    if (x < 0 || x > w || y < 0 || y > h) continue;
+    ctx.fillRect(x, y, 1 + (i % 2), 1 + (i % 3 === 0 ? 1 : 0));
+  }
 }
-
-type HandPose = {
-  // where the index fingertip lands, in fractions of viewport
-  tx: number;
-  ty: number;
-  // spawn center, in fractions of viewport
-  sx: number;
-  sy: number;
-  px: number;
-  py: number;
-  rotRest: number;
-  rotSpawn: number;
-  tipFx: number;
-  tipFy: number;
-  bobPhase: number;
-};
-
-const GOD_POSE: HandPose = {
-  tx: 0.52, ty: 0.43, sx: 1.4, sy: -0.6, px: 24, py: 14,
-  rotRest: 10, rotSpawn: 2, tipFx: 0.02, tipFy: 0.458, bobPhase: 0,
-};
-const ADAM_POSE: HandPose = {
-  tx: 0.48, ty: 0.53, sx: -0.4, sy: 1.6, px: -16, py: -22,
-  rotRest: -16, rotSpawn: 0, tipFx: 0.995, tipFy: 0.802, bobPhase: 1.1,
-};
 
 export function ClosingHand() {
   const wrapRef = useRef<HTMLElement>(null);
-  const godRef = useRef<HTMLDivElement>(null);
   const adamRef = useRef<HTMLDivElement>(null);
+  const godRef = useRef<HTMLDivElement>(null);
   const squareRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const progress = useRef(0);
-  const pointer = useRef({ x: 0, y: 0 });
-  const closeObj = useRef({ v: 0 });
+  const paperRef = useRef<HTMLDivElement>(null);
+  const shardsRef = useRef<HTMLDivElement>(null);
+  const gritRef = useRef<HTMLCanvasElement>(null);
+  const [opened, setOpened] = useState(false);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
 
-  const frame = useCallback(() => {
-    const god = godRef.current;
+  const setHands = useCallback((p: number) => {
     const adam = adamRef.current;
+    const god = godRef.current;
     const square = squareRef.current;
-    if (!god || !adam || !square) return;
-
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const p = progress.current;
-    const e = 1 - Math.pow(1 - p, 2.4);
-    const close = closeObj.current.v;
-    const pt = pointer.current;
-    const t = performance.now() / 1000;
-
-    // draw-on: strokes scrub over the first 55% of the scroll
-    const strokeP = Math.min(1, Math.max(0, p / 0.55));
-
-    const godW = Math.min(vw * 0.55, 700);
-    const adamW = Math.min(vw * 0.5, 640);
-
-    let tips: Array<[number, number]> = [];
-    const place = (
-      el: HTMLDivElement,
-      pose: HandPose,
-      w: number,
-      aspect: number,
-    ) => {
-      const h = w / aspect;
-      // center the box so the fingertip lands on the pose target
-      const restX = pose.tx * vw + (0.5 - pose.tipFx) * w;
-      const restY = pose.ty * vh + (0.5 - pose.tipFy) * h;
-      const spawnX = pose.sx * vw;
-      const spawnY = pose.sy * vh;
-      const closeShift = close * (pose === GOD_POSE ? -vw * 0.04 : vw * 0.04);
-      const x = spawnX + e * (restX - spawnX) + pt.x * pose.px + closeShift;
-      const y = spawnY + e * (restY - spawnY) + pt.y * pose.py
-        + Math.sin(t * 1.4 + pose.bobPhase) * 5 * e;
-      const rot = pose.rotSpawn + e * (pose.rotRest - pose.rotSpawn);
-      const targetW = `${w}px`;
-      if (el.style.width !== targetW) el.style.width = targetW;
-      el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) rotate(${rot}deg)`;
-      tips.push([
-        x + (pose.tipFx - 0.5) * w * Math.cos((rot * Math.PI) / 180)
-        - (pose.tipFy - 0.5) * h * Math.sin((rot * Math.PI) / 180),
-        y + (pose.tipFx - 0.5) * w * Math.sin((rot * Math.PI) / 180)
-        + (pose.tipFy - 0.5) * h * Math.cos((rot * Math.PI) / 180),
-      ]);
-    };
-    place(god, GOD_POSE, godW, 2);
-    place(adam, ADAM_POSE, adamW, 311.6 / 121);
-
-    for (const el of [god, adam]) {
-      const paths = el.querySelectorAll<SVGGeometryElement>('path[pathLength]');
-      paths.forEach((path, i) => {
-        const local = Math.min(1, Math.max(0, (strokeP - i * 0.05) / (1 - i * 0.05)));
-        path.style.strokeDasharray = '1 1';
-        path.style.strokeDashoffset = String(1 - local);
-      });
-    }
-
-    const show = p > 0.5 && close === 0;
-    const gapX = (tips[0][0] + tips[1][0]) / 2;
-    const gapY = (tips[0][1] + tips[1][1]) / 2;
-    square.style.opacity = show ? '1' : '0';
-    square.style.pointerEvents = show ? 'auto' : 'none';
-    square.style.transform = `translate(-50%, -50%) translate(${gapX}px, ${gapY}px) scale(${0.7 + p * 0.4}) rotate(${Math.sin(t * 0.9) * 3}deg)`;
+    if (!adam || !god || !square) return;
+    const e = p * p * (3 - 2 * p);
+    gsap.set(adam, { xPercent: (1 - e) * -48, yPercent: (1 - e) * 22, rotation: (1 - e) * -8, opacity: 0.35 + e * 0.65 });
+    gsap.set(god, { xPercent: (1 - e) * 48, yPercent: (1 - e) * -18, rotation: (1 - e) * 8, opacity: (1 - e) * 0.2 + e });
+    gsap.set(square, { opacity: e > 0.55 ? 1 : 0, scale: 0.7 + e * 0.3 });
   }, []);
-
-  const openContact = useCallback(() => {
-    const panel = panelRef.current;
-    const square = squareRef.current;
-    if (!panel) return;
-    if (prefersReducedMotion()) {
-      panel.hidden = false;
-      panel.querySelector('a')?.focus();
-      if (square) square.style.pointerEvents = 'none';
-      return;
-    }
-    gsap.to(closeObj.current, { v: 1, duration: 0.7, ease: 'power3.inOut' });
-    panel.hidden = false;
-    gsap.fromTo(
-      panel,
-      { clipPath: 'inset(0 0 100% 0)', opacity: 0 },
-      {
-        clipPath: 'inset(0 0 0% 0)',
-        opacity: 1,
-        duration: 0.35,
-        ease: 'power3.out',
-        onComplete: () => panel.querySelector('a')?.focus(),
-      },
-    );
-    if (square) {
-      gsap.to(square, { opacity: 0, duration: 0.3 });
-      square.style.pointerEvents = 'none';
-    }
-  }, []);
-
-  const closeContact = useCallback(() => {
-    const panel = panelRef.current;
-    const square = squareRef.current;
-    if (!panel || panel.hidden) return;
-    if (prefersReducedMotion()) {
-      panel.hidden = true;
-      if (square) {
-        square.style.pointerEvents = 'auto';
-        square.focus();
-      }
-      return;
-    }
-    gsap.to(closeObj.current, { v: 0, duration: 0.55, ease: 'power3.inOut' });
-    gsap.to(panel, {
-      opacity: 0,
-      duration: 0.25,
-      onComplete: () => {
-        panel.hidden = true;
-        if (square) {
-          square.style.pointerEvents = 'auto';
-          square.focus();
-        }
-      },
-    });
-  }, []);
-
-  useEffect(() => {
-    const onKey = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') closeContact();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [closeContact]);
 
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
-    frame();
-
     if (prefersReducedMotion()) {
-      progress.current = 1;
-      frame();
-      window.addEventListener('resize', frame);
-      return () => window.removeEventListener('resize', frame);
+      setHands(1);
+      return;
     }
-
-    let raf = 0;
-    let running = false;
-    const loop = () => {
-      frame();
-      raf = requestAnimationFrame(loop);
-    };
-    const start = () => {
-      if (!running) {
-        running = true;
-        raf = requestAnimationFrame(loop);
-      }
-    };
-    const stop = () => {
-      running = false;
-      cancelAnimationFrame(raf);
-    };
-
     const trigger = ScrollTrigger.create({
       trigger: wrap,
       start: 'top bottom',
       end: 'bottom bottom',
-      onUpdate: (self) => {
-        progress.current = self.progress;
-      },
-      onToggle: (self) => {
-        if (self.isActive) start();
-        else stop();
-      },
+      scrub: true,
+      onUpdate: (self) => setHands(self.progress),
+      onRefresh: (self) => setHands(self.progress),
+    });
+    setHands(trigger.progress);
+    return () => trigger.kill();
+  }, [setHands]);
+
+  const resetTear = useCallback(() => {
+    tlRef.current?.kill();
+    tlRef.current = null;
+    const paper = paperRef.current;
+    const shards = shardsRef.current;
+    const grit = gritRef.current;
+    if (paper) paper.hidden = true;
+    if (shards) {
+      shards.hidden = true;
+      shards.replaceChildren();
+    }
+    if (grit) {
+      grit.hidden = true;
+      const ctx = grit.getContext('2d');
+      if (ctx) ctx.clearRect(0, 0, grit.width, grit.height);
+    }
+    if (squareRef.current) squareRef.current.style.opacity = '1';
+    setOpened(false);
+  }, []);
+
+  const tear = useCallback(() => {
+    const paper = paperRef.current;
+    const shards = shardsRef.current;
+    const grit = gritRef.current;
+    if (!paper || !shards || !grit) return;
+    if (opened) {
+      resetTear();
+      return;
+    }
+    setOpened(true);
+    paper.hidden = false;
+    shards.hidden = false;
+    grit.hidden = false;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    grit.width = Math.round(w * dpr);
+    grit.height = Math.round(h * dpr);
+    const ctx = grit.getContext('2d');
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (prefersReducedMotion()) {
+      shards.hidden = true;
+      grit.hidden = true;
+      if (squareRef.current) squareRef.current.style.opacity = '0';
+      return;
+    }
+
+    shards.replaceChildren();
+    const pieces = makeShards();
+    const nodes = pieces.map((s) => {
+      const el = document.createElement('div');
+      el.className = `closing__shard closing__shard--t${s.tone}`;
+      el.style.clipPath = s.clip;
+      shards.appendChild(el);
+      return el;
     });
 
-    const onPointer = (ev: PointerEvent) => {
-      pointer.current.x = (ev.clientX / window.innerWidth) * 2 - 1;
-      pointer.current.y = (ev.clientY / window.innerHeight) * 2 - 1;
-    };
-    window.addEventListener('pointermove', onPointer);
-    window.addEventListener('resize', frame);
+    const state = { t: 0 };
+    const tl = gsap.timeline({ onComplete: () => {
+      shards.hidden = true;
+      if (grit) grit.hidden = true;
+    } });
+    pieces.forEach((s, i) => {
+      tl.to(nodes[i], {
+        x: s.x,
+        y: s.y,
+        rotation: s.rot,
+        opacity: 0,
+        duration: 1.6,
+        ease: 'power2.in',
+      }, s.delay);
+    });
+    tl.to(state, {
+      t: 1,
+      duration: 1.6,
+      ease: 'none',
+      onUpdate: () => {
+        if (ctx) drawGrit(ctx, w, h, state.t);
+      },
+    }, 0);
+    tl.to(squareRef.current, { opacity: 0, duration: 0.3 }, 0);
+    tlRef.current = tl;
+  }, [opened, resetTear]);
 
-    return () => {
-      stop();
-      trigger.kill();
-      window.removeEventListener('pointermove', onPointer);
-      window.removeEventListener('resize', frame);
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape' && opened) resetTear();
     };
-  }, [frame]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [opened, resetTear]);
 
   return (
-    <section ref={wrapRef} className="closing-hand" aria-labelledby="closing-heading">
-      <div className="closing-hand__stage">
-        <div ref={godRef} className="closing-hand__hand">
-          <PixelHandSvg />
+    <section id="contact" ref={wrapRef} className="closing" aria-labelledby="closing-heading">
+      <h2 id="closing-heading" className="sr-only">say hi</h2>
+      <div className="closing__stage">
+        <div ref={adamRef} className="closing__hand-wrap closing__hand-wrap--adam">
+          <img
+            className="closing__hand"
+            src={ADAM_SRC}
+            width={663}
+            height={330}
+            alt=""
+            aria-hidden="true"
+            style={{ transform: `translate(-${ADAM_TIP_X * 100}%, -${ADAM_TIP_Y * 100}%)` }}
+          />
         </div>
-        <div ref={adamRef} className="closing-hand__hand">
-          <HandSvg id="adam" d={ADAM_D} w={311.6} h={121} strokeWidth={3.4} />
+        <div ref={godRef} className="closing__hand-wrap closing__hand-wrap--god">
+          <img
+            className="closing__hand"
+            src={GOD_SRC}
+            width={687}
+            height={404}
+            alt=""
+            aria-hidden="true"
+            style={{ transform: `translate(-${GOD_TIP_X * 100}%, -${GOD_TIP_Y * 100}%)` }}
+          />
         </div>
-        <h2 id="closing-heading" className="sr-only">
-          say something
-        </h2>
         <button
           ref={squareRef}
           type="button"
-          className="closing-hand__square"
-          aria-label="open contact"
-          onClick={openContact}
+          className="closing__square"
+          aria-label={opened ? 'close the other side' : 'open the other side'}
+          onClick={tear}
+          style={{
+            left: `calc(var(--meet-x) - ${SQUARE / 2}px)`,
+            top: `calc(var(--meet-y) - ${SQUARE / 2}px)`,
+          }}
         >
-          <span className="closing-hand__square-label">contact</span>
+          <span className="closing__square-label">{opened ? 'close' : 'hi'}</span>
         </button>
-        <div className="closing-hand__panel-wrap">
-          <div ref={panelRef} className="closing-hand__panel" hidden>
-            <p className="closing-hand__panel-stamp">contact</p>
-            <a className="closing-hand__mail" href="mailto:mrakkakhairilazwar@gmail.com">
-              mrakkakhairilazwar@gmail.com
-            </a>
-            <p className="closing-hand__note">no tracking, no analytics. just mail.</p>
-            <button type="button" className="closing-hand__close" onClick={closeContact}>
-              close
-            </button>
-          </div>
-        </div>
+        <div ref={paperRef} className="closing__paper" hidden aria-hidden="true" />
+        <div ref={shardsRef} className="closing__shards" hidden aria-hidden="true" />
+        <canvas ref={gritRef} className="closing__grit" hidden aria-hidden="true" />
       </div>
     </section>
   );

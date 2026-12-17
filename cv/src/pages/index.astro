@@ -1,0 +1,138 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/hanken-grotesk';
+import '@fontsource-variable/caveat';
+import '../styles/cv.css';
+
+const email = 'mrakkakhairilzwar@gmail.com';
+const linkedin = 'https://www.linkedin.com/in/m-rakka/';
+
+const projects = [
+  {
+    name: 'glean',
+    year: '2025',
+    stack: 'go, react, wails',
+    line: 'a notes app where every note is a star.',
+    href: '',
+  },
+  {
+    name: 'capiro',
+    year: '2025',
+    stack: 'go, wails, react',
+    line: 'a capture app with a curated showcase workflow. early w.i.p.',
+    href: '',
+  },
+  {
+    name: 'raind',
+    year: '',
+    stack: 'go, mit',
+    line: 'a terminal weather screensaver written in go. four modes: rain, thunder, snow and meteor shower. one static binary, no cgo.',
+    href: 'https://github.com/rokuroo171/raind',
+    label: 'github.com/rokuroo171/raind',
+  },
+  {
+    name: 'this site',
+    year: '2026',
+    stack: 'vite, react, gsap, lenis, three.js',
+    line: 'a charcoal drawing that moves.',
+    href: '',
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="cv for rakka, a self-taught developer who draws and builds tools." />
+    <title>rakka. - cv</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">skip to content</a>
+
+    <header class="top">
+      <a class="top__brand" href="/">rakka.</a>
+      <nav class="top__nav" aria-label="site">
+        <a href="/#work">work</a>
+        <a href="#contact">contact</a>
+      </nav>
+    </header>
+
+    <main class="cv" id="main">
+      <section class="intro">
+        <h1 class="intro__mark">rakka.</h1>
+        <p class="intro__lede">self-taught developer who draws. i build tools for myself and keep the ones that hold up.</p>
+        <p class="intro__note">i am available for work</p>
+      </section>
+
+      <section class="block" aria-labelledby="projects-heading">
+        <h2 class="label" id="projects-heading">projects</h2>
+        <ul class="projects">
+          {
+            projects.map((project) => (
+              <li class="project">
+                <div class="project__head">
+                  <h3 class="project__name">{project.name}</h3>
+                  <p class="project__meta">
+                    {project.year ? <span class="project__year">{project.year}</span> : null}
+                    <span class="project__stack">{project.stack}</span>
+                  </p>
+                </div>
+                <div class="project__body">
+                  <p class="project__line">{project.line}</p>
+                  {project.href ? (
+                    <p class="project__repo">
+                      <a class="project__link" href={project.href} target="_blank" rel="noopener noreferrer">
+                        {project.label}
+                      </a>
+                    </p>
+                  ) : null}
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="block block--facts" aria-labelledby="skills-heading">
+        <div class="fact">
+          <h2 class="label" id="skills-heading">skills</h2>
+          <dl class="skills">
+            <div class="skills__row">
+              <dt>languages</dt>
+              <dd>JavaScript, TypeScript, Go, Python</dd>
+            </div>
+            <div class="skills__row">
+              <dt>tools</dt>
+              <dd>Git, Linux</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="fact">
+          <h2 class="label">education</h2>
+          <p class="fact__line">
+            self-taught, no formal degree. every project above started as something i wanted to use, and the stack is what i picked up making it work.
+          </p>
+        </div>
+      </section>
+
+      <p class="plain">english, and based in indonesia.</p>
+
+      <section class="contact" id="contact" aria-labelledby="contact-heading">
+        <h2 class="label" id="contact-heading">contact</h2>
+        <a class="contact__mail" href={`mailto:${email}`}>{email}</a>
+        <a class="contact__link" href={linkedin} target="_blank" rel="noopener noreferrer">linkedin.com/in/m-rakka</a>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p class="footer__note">i am available for work</p>
+      <nav class="footer__links" aria-label="reach me">
+        <a class="footer__link" href={`mailto:${email}`}>{email}</a>
+        <a class="footer__link" href={linkedin} target="_blank" rel="noopener noreferrer">linkedin</a>
+      </nav>
+    </footer>
+  </body>
+</html>

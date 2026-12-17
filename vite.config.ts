@@ -1,11 +1,53 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+function static404(): Plugin {
+  return {
+    name: 'static-404',
+    apply: 'build',
+    closeBundle() {
+      const dist = resolve(process.cwd(), 'dist');
+      const index = resolve(dist, 'index.html');
+      if (!existsSync(index)) return;
+      const html = readFileSync(index, 'utf8');
+      const withNoindex = html.replace(
+        '<meta name="viewport"',
+        '<meta name="robots" content="noindex" />\n    <meta name="viewport"'
+      );
+      writeFileSync(resolve(dist, '404.html'), withNoindex);
+    },
+  };
+}
+
+function cvStaticRoute(): Plugin {
+  return {
+    name: 'cv-static-route',
+    apply: 'serve',
+    configureServer(server) {
+      const root = server.config.root;
+      server.middlewares.use((req, res, next) => {
+        if (req.method !== 'GET') return next();
+        const pathname = (req.url ?? '/').split('?')[0];
+        if (pathname !== '/cv' && pathname !== '/cv/') return next();
+        const file = resolve(root, 'public/cv/index.html');
+        if (!existsSync(file)) return next();
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'text/html');
+        res.end(readFileSync(file, 'utf8'));
+      });
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), static404(), cvStaticRoute()],
   server: {
     watch: {
-      ignored: ['**/.local/**'],
+      ignored: ['**/.local/**', '**/tools/**', '**/shots/**', '**/.superpowers/**', '**/cv/**', '**/tasks/**', '**/docs/**', '**/public/**', '**/dist/**'],
+      usePolling: true,
+      interval: 300,
     },
   },
 });

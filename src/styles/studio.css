@@ -1,0 +1,110 @@
+/* Art studio side (the back of the sheet). */
+
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+  width: 100%;
+  min-height: 100%;
+  padding: clamp(2rem, 6vh, 4rem) var(--edge-margin);
+  background-color: var(--ground);
+  color: var(--bone);
+}
+
+.studio--peek {
+  max-width: min(52vw, 560px);
+}
+
+.studio__dove {
+  margin: 0;
+  text-align: center;
+}
+
+.studio__dove-img {
+  display: block;
+  width: 100%;
+  max-width: min(64vw, 620px);
+  height: auto;
+}
+
+.studio__caption {
+  margin: 0.75rem 0 0;
+  font-family: var(--font-hand);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.2;
+  color: var(--bone);
+}
+
+.studio__study {
+  display: flex;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  justify-content: center;
+}
+
+.studio__study-item {
+  margin: 0;
+  text-align: center;
+}
+
+.studio__study-img {
+  display: block;
+  width: 100%;
+  max-width: min(26vw, 260px);
+  height: auto;
+}
+
+.studio__study-label {
+  display: block;
+  margin-top: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--smoke);
+}
+
+.studio__note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  line-height: 1.2;
+  color: var(--bone);
+}
+
+.studio__contact {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  align-items: baseline;
+}
+
+.studio__contact-mail,
+.studio__contact-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--bone);
+  text-decoration: underline;
+  text-decoration-color: var(--smoke);
+  text-underline-offset: 4px;
+}
+
+.studio__contact-mail:hover,
+.studio__contact-link:hover,
+.studio__contact-mail:focus-visible,
+.studio__contact-link:focus-visible {
+  color: var(--red);
+  text-decoration-color: var(--red);
+}
+
+.studio__contact-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  color: var(--bone);
+}

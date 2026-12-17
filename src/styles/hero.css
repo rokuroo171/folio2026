@@ -1,0 +1,91 @@
+/* Hero: the one 3D scene. Charcoal room, bone wordmark, curled sheet, dust. */
+.hero {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 600px;
+  margin: -2rem calc(50% - 50vw) 0;
+  background-color: var(--ground);
+  overflow: clip;
+  isolation: isolate;
+}
+
+.hero__still,
+.hero__scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero__still {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 360ms ease;
+}
+
+.hero__still--away {
+  opacity: 0;
+}
+
+.hero__scene {
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 360ms ease;
+  pointer-events: none;
+}
+
+.hero__scene--live {
+  opacity: 1;
+}
+
+.hero__scene canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+}
+
+.hero__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 86% 74% at 50% 45%, rgba(14, 14, 13, 0) 42%, rgba(14, 14, 13, 0.4) 82%, rgba(9, 9, 8, 0.88) 100%),
+    linear-gradient(180deg, rgba(10, 10, 9, 0.55) 0, rgba(10, 10, 9, 0) 14%);
+}
+
+/* generous invisible target over the sheet corner; tap toggles the curl */
+.hero__curl {
+  position: absolute;
+  left: 53%;
+  top: 47%;
+  width: 30%;
+  height: 42%;
+  z-index: 4;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hero__curl:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: -6px;
+}
+
+@media (max-width: 720px) {
+  .hero {
+    min-height: 560px;
+  }
+
+  .hero__curl {
+    left: 8%;
+    top: 46%;
+    width: 84%;
+    height: 40%;
+  }
+}

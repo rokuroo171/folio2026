@@ -1,156 +1,270 @@
-// Shared hero generators. THREE-free so the still composite can use them
-// before the lazy WebGL chunk loads. The 2D still and the 3D scene draw the
-// same picture from these numbers: same camera spec, same plane stack.
+// Layout and texture numbers shared by the 2D still and the lazy WebGL scene.
+// Nothing here imports three, so the still can paint before the 3D chunk lands.
 
-export const HERO = {
-  cameraZ: 7,
-  fov: 40,
-  tilt: -0.026,
-  art: { width: 3.75, height: 5, z: 0 },
-  smoke: [
-    { size: 7.2, z: -1.4, opacity: 0.5 },
-    { size: 6.1, z: -0.6, opacity: 0.35 },
-  ],
-  band: { width: 6.8, height: 1.7, z: 0.85, y: -1.1 },
-  type: { width: 4.8, height: 1.2, z: 0.95, y: -1.05 },
-  pixels: [
-    { size: 4.6, z: 1.1, opacity: 0.5 },
-    { size: 3.8, z: 1.4, opacity: 0.35 },
-  ],
-} as const;
+export const HERO_CAM = { fov: 42, z: 6.4 } as const;
+const TAN_HALF = Math.tan((HERO_CAM.fov * Math.PI) / 360);
 
-export function frustumHeightAt(z: number): number {
-  const distance = HERO.cameraZ - z;
-  return 2 * distance * Math.tan((HERO.fov * Math.PI) / 360);
+export const WORD_TEX = { w: 2048, h: 620 } as const;
+export const PAPER_TEX = { w: 1024, h: 1320 } as const;
+export const NOTE_TEX = { w: 1200, h: 420 } as const;
+
+export interface HeroBox {
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+  h: number;
+  rotY: number;
 }
 
-export function planePixelHeight(unitsHeight: number, z: number, viewportHeight: number): number {
-  return (unitsHeight / frustumHeightAt(z)) * viewportHeight;
+export interface HeroLayout {
+  width: number;
+  height: number;
+  aspect: number;
+  mobile: boolean;
+  viewH: number;
+  viewW: number;
+  word: HeroBox;
+  paper: HeroBox;
+  curlRadius: number;
+  restCurl: number;
+  hoverCurl: number;
 }
 
-export function planePixelWidth(unitsWidth: number, z: number, viewportWidth: number, aspect: number): number {
-  const frustumWidth = frustumHeightAt(z) * aspect;
-  return (unitsWidth / frustumWidth) * viewportWidth;
-}
+export function heroLayout(width: number, height: number): HeroLayout {
+  const aspect = width / Math.max(1, height);
+  const viewH = 2 * HERO_CAM.z * TAN_HALF;
+  const viewW = viewH * aspect;
+  const mobile = width <= 720 || aspect < 0.92;
 
-// The whole drawing must never crop, so on narrow viewports the art plane
-// shrinks to fit the frustum width with a small margin.
-export function artScaleFor(aspect: number): number {
-  const frustumWidth = frustumHeightAt(HERO.art.z) * aspect;
-  return Math.min(1, (frustumWidth * 0.94) / HERO.art.width);
-}
-
-export function typeScaleFor(aspect: number): { w: number; h: number } {
-  const frustumWidth = frustumHeightAt(HERO.type.z) * aspect;
-  const scale = Math.min(1, (frustumWidth * 0.92) / HERO.type.width);
-  return { w: HERO.type.width * scale, h: HERO.type.height * scale };
-}
-
-export function bandScaleFor(aspect: number): { w: number; h: number } {
-  const frustumWidth = frustumHeightAt(HERO.band.z) * aspect;
-  const scale = Math.min(1, (frustumWidth * 1.04) / HERO.band.width);
-  return { w: HERO.band.width * scale, h: HERO.band.height * scale };
-}
-
-export function createSmokeCanvas(size = 256): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  for (let i = 0; i < 900; i++) {
-    const x = Math.random() * size;
-    const y = Math.random() * size;
-    const r = 8 + Math.random() * 40;
-    const alpha = 0.02 + Math.random() * 0.08;
-    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
-    grad.addColorStop(0, `rgba(239, 233, 220, ${alpha})`);
-    grad.addColorStop(1, 'rgba(239, 233, 220, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  if (mobile) {
+    const wordW = viewW * 0.86;
+    const wordH = wordW * (WORD_TEX.h / WORD_TEX.w);
+    const paperW = viewW * 0.68;
+    const paperH = paperW * 1.31;
+    return {
+      width,
+      height,
+      aspect,
+      mobile,
+      viewH,
+      viewW,
+      word: { x: 0, y: 1.1, z: 0, w: wordW, h: wordH, rotY: 0 },
+      paper: { x: 0.04, y: -0.66, z: 0, w: paperW, h: paperH, rotY: 0.06 },
+      curlRadius: paperW * 0.58,
+      restCurl: 0.46,
+      hoverCurl: 0.94,
+    };
   }
-  for (let i = 0; i < 60; i++) {
-    const x = Math.random() * size;
-    const y = Math.random() * size;
-    const w = 30 + Math.random() * 90;
-    const h = 0.6 + Math.random() * 1.6;
-    ctx.fillStyle = `rgba(239, 233, 220, ${0.015 + Math.random() * 0.035})`;
-    ctx.fillRect(x, y, w, h);
-  }
-  return canvas;
+
+  const wordW = viewW * 0.47;
+  const wordH = wordW * (WORD_TEX.h / WORD_TEX.w);
+  const paperW = viewW * 0.285;
+  const paperH = paperW * 1.29;
+  return {
+    width,
+    height,
+    aspect,
+    mobile,
+    viewH,
+    viewW,
+    word: { x: -viewW / 2 + viewW * 0.04 + wordW / 2, y: 0.02, z: 0, w: wordW, h: wordH, rotY: -0.05 },
+    paper: { x: viewW * 0.275, y: 0.02, z: 0.02, w: paperW, h: paperH, rotY: 0.16 },
+    curlRadius: paperW * 0.58,
+    restCurl: 0.46,
+    hoverCurl: 0.94,
+  };
 }
 
-export function createPixelCanvas(size = 256): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  const block = 4;
-  for (let y = 0; y < size; y += block) {
-    for (let x = 0; x < size; x += block) {
-      if (Math.random() < 0.82) continue;
-      const nx = x / size - 0.5;
-      const ny = y / size - 0.5;
-      const inCenter = Math.abs(nx) < 0.28 && Math.abs(ny) < 0.34;
-      if (inCenter && Math.random() > 0.12) continue;
-      const brightness = 0.7 + Math.random() * 0.3;
-      const r = Math.round(239 * brightness);
-      const g = Math.round(233 * brightness);
-      const b = Math.round(220 * brightness);
-      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.15 + Math.random() * 0.35})`;
-      ctx.fillRect(x, y, block * (1 + Math.floor(Math.random() * 2)), block * (1 + Math.floor(Math.random() * 2)));
-    }
-  }
-  return canvas;
+export interface ScreenPoint {
+  x: number;
+  y: number;
 }
 
-export function createTypeCanvas(): HTMLCanvasElement {
+// Project a local point on the paper (x right, y up, origin top-left in texture
+// terms) to screen pixels. Used to place the tap zone over the curled corner.
+export function paperPointToScreen(
+  layout: HeroLayout,
+  localX: number,
+  localY: number,
+): ScreenPoint {
+  const box = layout.paper;
+  const cos = Math.cos(box.rotY);
+  const sin = Math.sin(box.rotY);
+  const wx = box.x + localX * cos;
+  const wy = box.y + localY;
+  const wz = box.z - localX * sin;
+  const depth = HERO_CAM.z - wz;
+  const ndcX = wx / (depth * TAN_HALF * layout.aspect);
+  const ndcY = wy / (depth * TAN_HALF);
+  return {
+    x: ((ndcX + 1) / 2) * layout.width,
+    y: ((1 - ndcY) / 2) * layout.height,
+  };
+}
+
+export function paperCornerScreen(layout: HeroLayout): ScreenPoint {
+  const box = layout.paper;
+  return paperPointToScreen(layout, -box.w * 0.5 + box.w * 0.16, -box.h * 0.5 + box.h * 0.15);
+}
+
+export function paperScreenRect(layout: HeroLayout) {
+  const box = layout.paper;
+  const corners = [
+    paperPointToScreen(layout, -box.w / 2, -box.h / 2),
+    paperPointToScreen(layout, box.w / 2, -box.h / 2),
+    paperPointToScreen(layout, -box.w / 2, box.h / 2),
+    paperPointToScreen(layout, box.w / 2, box.h / 2),
+  ];
+  const xs = corners.map((p) => p.x);
+  const ys = corners.map((p) => p.y);
+  const left = Math.min(...xs);
+  const top = Math.min(...ys);
+  return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
+}
+
+function seeded(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function createWordmarkTexture(): HTMLCanvasElement {
+  const { w, h } = WORD_TEX;
   const canvas = document.createElement('canvas');
-  canvas.width = 2048;
-  canvas.height = 512;
+  canvas.width = w;
+  canvas.height = h;
   const ctx = canvas.getContext('2d')!;
   const text = 'rakka.';
-  let fontSize = 380;
-  ctx.font = `600 ${fontSize}px system-ui, -apple-system, 'Segoe UI', sans-serif`;
-  const width = ctx.measureText(text).width;
-  fontSize = Math.floor(fontSize * ((canvas.width * 0.94) / width));
-  ctx.font = `600 ${fontSize}px system-ui, -apple-system, 'Segoe UI', sans-serif`;
+  let size = 560;
+  ctx.font = `700 ${size}px "Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif`;
+  const measured = ctx.measureText(text).width || 1;
+  size = Math.floor(size * ((w * 0.965) / measured));
+  ctx.font = `700 ${size}px "Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif`;
+  ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#efe9dc';
-  ctx.fillText(text, canvas.width * 0.03, canvas.height * 0.54);
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#f5f2ea');
+  grad.addColorStop(0.72, '#f1eee7');
+  grad.addColorStop(1, '#e4dfd3');
+  ctx.fillStyle = grad;
+  ctx.fillText(text, w / 2, h * 0.53);
   return canvas;
 }
 
-export function createBandCanvas(): HTMLCanvasElement {
+export function createPaperTexture(): HTMLCanvasElement {
+  const { w, h } = PAPER_TEX;
   const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 256;
+  canvas.width = w;
+  canvas.height = h;
   const ctx = canvas.getContext('2d')!;
-  const red = '#a4282e';
-  const step = 16;
-  ctx.fillStyle = red;
+  const rand = seeded(20261217);
+
+  ctx.fillStyle = '#efece4';
+  ctx.fillRect(0, 0, w, h);
+
+  const wash = ctx.createRadialGradient(w * 0.3, h * 0.22, 0, w * 0.3, h * 0.22, h * 0.85);
+  wash.addColorStop(0, 'rgba(255,253,246,0.55)');
+  wash.addColorStop(0.6, 'rgba(255,253,246,0.08)');
+  wash.addColorStop(1, 'rgba(90,84,74,0.12)');
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, 0, w, h);
+
+  const corner = ctx.createRadialGradient(w * 0.04, h * 0.98, 0, w * 0.04, h * 0.98, h * 0.55);
+  corner.addColorStop(0, 'rgba(76,70,60,0.16)');
+  corner.addColorStop(1, 'rgba(76,70,60,0)');
+  ctx.fillStyle = corner;
+  ctx.fillRect(0, 0, w, h);
+
+  // paper fibre
+  for (let i = 0; i < 2400; i++) {
+    const x = rand() * w;
+    const y = rand() * h;
+    const len = 2 + rand() * 16;
+    const a = rand() * Math.PI;
+    ctx.strokeStyle = `rgba(84,78,68,${0.012 + rand() * 0.03})`;
+    ctx.lineWidth = 0.6 + rand();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+    ctx.stroke();
+  }
+
+  // faint mottling
+  for (let i = 0; i < 260; i++) {
+    const x = rand() * w;
+    const y = rand() * h;
+    const r = 6 + rand() * 46;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    const dark = rand() > 0.5;
+    g.addColorStop(0, dark ? 'rgba(96,89,77,0.035)' : 'rgba(255,253,247,0.05)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
+  // a gentle crease left by handling
+  ctx.strokeStyle = 'rgba(104,97,84,0.09)';
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.moveTo(0, 60);
-  for (let x = 0; x <= canvas.width; x += step) {
-    ctx.lineTo(x, 44 + Math.random() * 26);
+  ctx.moveTo(w * 0.06, h * 0.2);
+  ctx.bezierCurveTo(w * 0.42, h * 0.24, w * 0.7, h * 0.18, w * 0.97, h * 0.21);
+  ctx.stroke();
+
+  // edge bite
+  const edges: Array<[number, number, number, number]> = [
+    [0, 0, w, 0],
+    [0, h, w, h],
+    [0, 0, 0, h],
+    [w, 0, w, h],
+  ];
+  for (const [x0, y0, x1, y1] of edges) {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, 'rgba(20,18,15,0.1)');
+    g.addColorStop(0.03, 'rgba(20,18,15,0)');
+    g.addColorStop(0.97, 'rgba(20,18,15,0)');
+    g.addColorStop(1, 'rgba(20,18,15,0.1)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
   }
-  for (let x = canvas.width; x >= 0; x -= step) {
-    ctx.lineTo(x, 196 + Math.random() * 22);
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.globalAlpha = 0.25;
-  ctx.fillStyle = '#7c1c21';
-  for (let i = 0; i < 26; i++) {
-    const x = Math.random() * canvas.width;
-    const y = 60 + Math.random() * 140;
-    ctx.fillRect(x, y, 20 + Math.random() * 60, 3 + Math.random() * 9);
-  }
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = '#0e0e0d';
-  for (let i = 0; i < 3; i++) {
-    const x = 80 + Math.random() * (canvas.width - 220);
-    const y = 70 + Math.random() * 110;
-    ctx.fillRect(x, y, 60 + Math.random() * 120, 2 + Math.random() * 3);
-  }
+
+  return canvas;
+}
+
+export function createNoteTexture(): HTMLCanvasElement {
+  const { w, h } = NOTE_TEX;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.rotate(-0.035);
+  ctx.fillStyle = '#2d2b27';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '400 96px "Caveat Variable", "Caveat", cursive';
+  ctx.fillText('there is more', 0, -92);
+  ctx.fillText('on the other side', 0, 34);
+  ctx.restore();
+  return canvas;
+}
+
+export function createSoftTexture(inner: string, outer: string, size = 512): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  g.addColorStop(0, inner);
+  g.addColorStop(0.55, inner.replace(/[\d.]+\)$/, '0.35)'));
+  g.addColorStop(1, outer);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
   return canvas;
 }

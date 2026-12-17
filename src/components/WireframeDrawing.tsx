@@ -174,7 +174,7 @@ export function WireframeDrawing({ project }: WireframeDrawingProps) {
       height={H}
       className="wireframe"
       role="img"
-      aria-label={`drawn wireframe of ${project}, a stand-in until the real capture exists`}
+      aria-label={`drawn wireframe of ${project}, a stand-in until the capture exists`}
     />
   );
 }

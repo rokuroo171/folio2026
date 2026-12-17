@@ -1,0 +1,30 @@
+:root {
+  --ground: #0e0e0d;
+  --ground-2: #141312;
+  --ground-3: #1a1917;
+  --bone: #f1eee7;
+  --smoke: #8e8a82;
+  --char: #3a3835;
+  --red: #a4282e;
+
+  /* aliases kept for existing lane rules */
+  --muted: rgba(241, 238, 231, 0.6);
+  --hairline: rgba(241, 238, 231, 0.12);
+
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif;
+  --font-body: "Hanken Grotesk Variable", "Hanken Grotesk", sans-serif;
+  --font-hand: "Caveat Variable", "Caveat", cursive;
+
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.5rem;
+  --space-xl: 4rem;
+  --space-2xl: 6rem;
+
+  --section-pad: clamp(4rem, 10vh, 8rem);
+  --section-pad-lg: clamp(5rem, 12vh, 9rem);
+  --edge-margin: clamp(20px, 4vw, 40px);
+  --nav-h: 64px;
+}

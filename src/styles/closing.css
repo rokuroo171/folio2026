@@ -1,0 +1,176 @@
+/* Closing hands, ember, cutscene and the art side. Cutscene styles are refined by lane L3. */
+.closing {
+  position: relative;
+  width: 100%;
+  height: 200dvh;
+  background-color: var(--ground);
+  --meet-x: 50%;
+  --meet-y: 52%;
+  --adam-w: clamp(360px, 46vw, 760px);
+  --adam-h: calc(var(--adam-w) * 330 / 663);
+  --god-w: clamp(360px, 46vw, 760px);
+  --god-h: calc(var(--god-w) * 404 / 687);
+}
+
+.closing__stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.closing__hand-wrap {
+  position: absolute;
+  left: var(--meet-x);
+  top: var(--meet-y);
+  pointer-events: none;
+}
+
+.closing__hand {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.closing__hand-wrap--adam {
+  width: var(--adam-w);
+}
+
+.closing__hand-wrap--god {
+  width: var(--god-w);
+}
+
+.closing__square {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  border: none;
+  padding: 0;
+  background-color: var(--red);
+  cursor: pointer;
+  z-index: 3;
+}
+
+.closing__square-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 10px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 1rem;
+  color: var(--bone);
+  pointer-events: none;
+}
+
+.closing__close {
+  margin-top: 1.25rem;
+  font: inherit;
+  font-size: 1rem;
+  min-height: 44px;
+  padding: 0.3rem 0.7rem;
+  border: 2px solid var(--bone);
+  background: transparent;
+  color: var(--bone);
+  cursor: pointer;
+}
+
+.closing__panel-wrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.closing__panel {
+  pointer-events: auto;
+  background-color: var(--ground);
+  color: var(--bone);
+  padding: 2.5rem 3rem;
+  border: 2px solid var(--bone);
+}
+
+.closing__panel-stamp {
+  display: inline-block;
+  margin: 0 0 1rem;
+  color: var(--bone);
+  border: 2px solid var(--bone);
+  padding: 0.15rem 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.closing__mail {
+  display: inline-block;
+  color: var(--bone);
+  font-size: clamp(1.2rem, 3.4vw, 2.4rem);
+  font-weight: 700;
+  border-bottom: 2px solid var(--bone);
+  overflow-wrap: anywhere;
+}
+
+.closing__mail:hover,
+.closing__mail:focus-visible {
+  color: var(--red);
+  border-bottom-color: var(--red);
+}
+
+.closing__note {
+  margin: 1rem 0 0;
+  color: var(--muted);
+}
+
+.closing__paper {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background-color: var(--bone);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+}
+
+.closing__shards,
+.closing__grit {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.closing__shard {
+  position: absolute;
+  inset: 0;
+  background-color: var(--ground);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+  will-change: transform, opacity;
+}
+
+.closing__shard--t1 { background-color: #161513; }
+.closing__shard--t2 { background-color: #1b1a18; }
+.closing__shard--t3 { background-color: #121110; }
+
+.closing__grit {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 720px) {
+  .closing {
+    --adam-w: 86vw;
+    --god-w: 86vw;
+    --meet-x: 50%;
+    --meet-y: 46%;
+  }
+
+  .closing__square {
+    width: 44px;
+    height: 44px;
+  }
+
+  .closing__panel {
+    margin: 0 1rem;
+    padding: 1.8rem 1.5rem;
+  }
+}

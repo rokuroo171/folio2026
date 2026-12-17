@@ -1,23 +1,27 @@
-import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  Component,
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { prefersReducedMotion } from '../lib/motion';
 import {
-  HERO,
-  artScaleFor,
-  bandScaleFor,
-  createBandCanvas,
-  createPixelCanvas,
-  createSmokeCanvas,
-  createTypeCanvas,
-  frustumHeightAt,
-  planePixelHeight,
-  planePixelWidth,
-  typeScaleFor,
-} from '../lib/heroTextures';
-
-gsap.registerPlugin(ScrollTrigger);
+  DUST,
+  DustSim,
+  isPhoneWidth,
+  makeGrains,
+  type Grains,
+} from '../lib/dust';
+import { heroLayout, paperCornerScreen, type HeroLayout } from '../lib/heroTextures';
+import { paintHeroStill } from './hero/still';
+import { HERO_REVEAL_EVENT, markStillPainted } from './hero/state';
 
 const HeroScene = lazy(() => import('./HeroScene'));
 
@@ -56,168 +60,184 @@ function hasWebGL() {
   }
 }
 
-// The designed still of the hero scene, drawn from the same generators and
-// framing numbers the WebGL scene uses. It paints first, and it is the only
-// fallback when WebGL fails: one implementation, never a second lesser site.
+function readLayout(): HeroLayout {
+  return heroLayout(window.innerWidth, window.innerHeight);
+}
+
 export function Hero({ heroTitleRef }: HeroProps) {
   const rootRef = useRef<HTMLElement>(null);
-  const stillRef = useRef<HTMLImageElement>(null);
-  const compositeRef = useRef<HTMLCanvasElement>(null);
-  const progressRef = useRef(0);
-  const pointerRef = useRef({ x: 0, y: 0 });
-  const [ready, setReady] = useState(false);
+  const stillRef = useRef<HTMLCanvasElement>(null);
+  const simRef = useRef<DustSim>(new DustSim());
+  const cornerRef = useRef({ x: 0, y: 0 });
+  const reduced = useRef(prefersReducedMotion()).current;
+  const forcedStill = useMemo(() => new URLSearchParams(window.location.search).has('still'), []);
+  const [layout, setLayout] = useState<HeroLayout>(readLayout);
+  const [grains, setGrains] = useState<Grains>(() =>
+    makeGrains(isPhoneWidth(window.innerWidth) ? DUST.phoneCount : DUST.desktopCount),
+  );
+  const [live, setLive] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [lowQuality, setLowQuality] = useState(false);
-  const [canvasActive, setCanvasActive] = useState(false);
-  const [composed, setComposed] = useState(false);
-  const forcedStill = new URLSearchParams(window.location.search).has('still');
+  const [sweepAt, setSweepAt] = useState<number | null>(null);
+  const readyDecided = useRef(false);
+  const [webglOk] = useState(() => hasWebGL());
+  const curlRef = useRef({ target: layout.restCurl, current: layout.restCurl, lifted: false });
 
-  const drawComposite = useCallback(() => {
-    const canvas = compositeRef.current;
-    const still = stillRef.current;
-    if (!canvas || !still || !still.complete || !still.naturalWidth) return;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const aspect = vw / vh;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(vw * dpr);
-    canvas.height = Math.round(vh * dpr);
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#0e0e0d';
-    ctx.fillRect(0, 0, vw, vh);
+  const drawStill = useCallback(
+    (sparse = false) => {
+      const canvas = stillRef.current;
+      if (!canvas) return;
+      paintHeroStill(canvas, layout, grains, simRef.current, { sparse });
+      cornerRef.current = paperCornerScreen(layout);
+      markStillPainted();
+    },
+    [layout, grains],
+  );
 
-    const centerY = (worldY: number, z: number) =>
-      vh / 2 - (worldY / frustumHeightAt(z)) * vh;
-
-    const drawField = (source: HTMLCanvasElement, unitsSize: number, z: number, alpha: number) => {
-      const h = planePixelHeight(unitsSize, z, vh);
-      ctx.globalAlpha = alpha;
-      ctx.drawImage(source, (vw - h) / 2, (vh - h) / 2, h, h);
-      ctx.globalAlpha = 1;
+  useLayoutEffect(() => {
+    drawStill();
+    let alive = true;
+    document.fonts.ready.then(() => {
+      if (alive) drawStill();
+    });
+    return () => {
+      alive = false;
     };
+  }, [drawStill]);
 
-    const drawOverlay = (
-      source: HTMLCanvasElement,
-      unitsW: number,
-      unitsH: number,
-      z: number,
-      worldY: number,
-    ) => {
-      const w = planePixelWidth(unitsW, z, vw, aspect);
-      const h = planePixelHeight(unitsH, z, vh);
-      ctx.save();
-      ctx.translate(vw / 2, centerY(worldY, z));
-      ctx.rotate(HERO.tilt);
-      ctx.drawImage(source, -w / 2, -h / 2, w, h);
-      ctx.restore();
+  useEffect(() => {
+    let timer = 0;
+    const onResize = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const next = readLayout();
+        setLayout(next);
+        const phone = isPhoneWidth(window.innerWidth);
+        setGrains((prev) => {
+          const wantPhone = prev.count === DUST.phoneCount;
+          if (phone === wantPhone) return prev;
+          return makeGrains(phone ? DUST.phoneCount : DUST.desktopCount);
+        });
+        cornerRef.current = paperCornerScreen(next);
+      }, 140);
     };
-
-    drawField(createSmokeCanvas(), HERO.smoke[0].size, HERO.smoke[0].z, HERO.smoke[0].opacity);
-    drawField(createSmokeCanvas(), HERO.smoke[1].size, HERO.smoke[1].z, HERO.smoke[1].opacity);
-
-    const artScale = artScaleFor(aspect);
-    const artHeight = planePixelHeight(HERO.art.height * artScale, HERO.art.z, vh);
-    const artWidth = artHeight * (still.naturalWidth / still.naturalHeight);
-    ctx.drawImage(still, (vw - artWidth) / 2, (vh - artHeight) / 2, artWidth, artHeight);
-
-    const band = bandScaleFor(aspect);
-    drawOverlay(createBandCanvas(), band.w, band.h, HERO.band.z, HERO.band.y);
-    const type = typeScaleFor(aspect);
-    drawOverlay(createTypeCanvas(), type.w, type.h, HERO.type.z, HERO.type.y);
-
-    drawField(createPixelCanvas(), HERO.pixels[0].size, HERO.pixels[0].z, HERO.pixels[0].opacity);
-    drawField(createPixelCanvas(), HERO.pixels[1].size, HERO.pixels[1].z, HERO.pixels[1].opacity);
-
-    setComposed(true);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
 
   useEffect(() => {
-    drawComposite();
-    const still = stillRef.current;
-    if (!still) return;
-    still.addEventListener('load', drawComposite, { once: true });
-    return () => still.removeEventListener('load', drawComposite);
-  }, [drawComposite]);
-
-  useEffect(() => {
-    window.addEventListener('resize', drawComposite);
-    return () => window.removeEventListener('resize', drawComposite);
-  }, [drawComposite]);
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    const reduced = prefersReducedMotion();
-    if (!forcedStill && !reduced && hasWebGL()) setReady(true);
-
-    const onMove = (event: PointerEvent) => {
-      pointerRef.current = {
-        x: event.clientX / window.innerWidth - 0.5,
-        y: event.clientY / window.innerHeight - 0.5,
-      };
+    if (reduced || forcedStill) return;
+    let armed = false;
+    const arm = (delay: number) => {
+      if (armed) return;
+      armed = true;
+      setSweepAt(performance.now() + delay);
     };
+    const onReveal = () => arm(DUST.sweepDelay);
+    window.addEventListener(HERO_REVEAL_EVENT, onReveal);
+    const fallback = window.setTimeout(() => arm(900), 5200);
+    return () => {
+      window.removeEventListener(HERO_REVEAL_EVENT, onReveal);
+      window.clearTimeout(fallback);
+    };
+  }, [reduced, forcedStill]);
 
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: root,
-        start: 'top top',
-        end: 'bottom top',
-        scrub: true,
-        onUpdate: (self) => {
-          progressRef.current = self.progress;
-        },
-      });
-    }, root);
+  useEffect(() => {
+    if (reduced || forcedStill) return;
+    const sim = simRef.current;
+    let lastX = 0;
+    let lastY = 0;
+    let lastAt = 0;
+    const onMove = (event: PointerEvent) => {
+      const now = performance.now();
+      const nx = event.clientX / window.innerWidth;
+      const ny = event.clientY / window.innerHeight;
+      const dt = Math.max(8, now - lastAt);
+      const speed = lastAt ? Math.hypot(event.clientX - lastX, event.clientY - lastY) / dt : 0;
+      const strength = Math.min(2.4, 0.75 + speed * 2.6);
+      sim.push(nx, ny, now, strength);
+      lastX = event.clientX;
+      lastY = event.clientY;
+      lastAt = now;
 
+      const curl = curlRef.current;
+      const dx = event.clientX - cornerRef.current.x;
+      const dy = event.clientY - cornerRef.current.y;
+      const near = Math.hypot(dx, dy) < Math.min(window.innerWidth, window.innerHeight) * 0.24;
+      if (!curl.lifted) curl.target = near ? layout.hoverCurl : layout.restCurl;
+    };
     window.addEventListener('pointermove', onMove, { passive: true });
+    const onLeave = () => {
+      const curl = curlRef.current;
+      if (!curl.lifted) curl.target = layout.restCurl;
+    };
+    window.addEventListener('pointerout', onLeave);
     return () => {
       window.removeEventListener('pointermove', onMove);
-      ctx.revert();
+      window.removeEventListener('pointerout', onLeave);
     };
-  }, [forcedStill]);
+  }, [layout, reduced, forcedStill]);
+
+  const toggleCurl = useCallback(() => {
+    const curl = curlRef.current;
+    curl.lifted = !curl.lifted;
+    curl.target = curl.lifted ? layout.hoverCurl : layout.restCurl;
+  }, [layout]);
+
+  const fail = useCallback(() => {
+    setFailed(true);
+    setLive(false);
+  }, []);
+
+  const ready = useCallback(() => {
+    if (readyDecided.current || reduced || forcedStill) return;
+    readyDecided.current = true;
+    setLive(true);
+  }, [reduced, forcedStill]);
+
+  const useWebgl = webglOk && !reduced && !forcedStill && !failed;
 
   return (
-    <header ref={rootRef} className={`hero${composed ? ' hero--composed' : ''}`}>
-      <img
-        ref={stillRef}
-        className={`hero__still ${canvasActive && !failed ? 'hero__still--hidden' : ''}`}
-        src="/art/hands-dove.webp"
-        width={864}
-        height={1152}
-        alt="charcoal drawing of a faceless figure holding a dove"
-      />
+    <header ref={rootRef} className="hero" aria-label="rakka. dust room">
+      <h1 ref={heroTitleRef} className="sr-only">
+        rakka.
+      </h1>
+
       <canvas
-        ref={compositeRef}
-        className={`hero__composite ${canvasActive && !failed ? 'hero__composite--hidden' : ''}`}
+        ref={stillRef}
+        className={`hero__still${live ? ' hero__still--away' : ''}`}
         aria-hidden="true"
       />
-      {ready && !failed ? (
-        <SceneBoundary onError={() => setFailed(true)}>
-          <div className="hero__canvas">
+
+      {useWebgl ? (
+        <SceneBoundary onError={fail}>
+          <div className={`hero__scene${live ? ' hero__scene--live' : ''}`} aria-hidden="true">
             <Suspense fallback={null}>
               <HeroScene
-                progressRef={progressRef}
-                pointerRef={pointerRef}
-                lowQuality={lowQuality}
-                onSlow={() => setLowQuality(true)}
-                onReady={() => setCanvasActive(true)}
+                layout={layout}
+                grains={grains}
+                simRef={simRef}
+                curlRef={curlRef}
+                sweepAt={sweepAt}
+                dpr={Math.min(window.devicePixelRatio || 1, DUST.maxDpr)}
+                onReady={ready}
+                onSlow={fail}
+                onFail={fail}
               />
             </Suspense>
           </div>
         </SceneBoundary>
       ) : null}
-      <div className="hero__top">
-        <span>rakka.</span>
-        <Link to="/cv">cv</Link>
-        <span>frontend developer, indonesia</span>
-      </div>
-      <h1 ref={heroTitleRef} className="hero__title">
-        rakka.
-      </h1>
-      <p className="hero__lede">i draw the idea, then build it.</p>
-      <span className="hero__hint">scroll to fly through</span>
+
+      <div className="hero__vignette" aria-hidden="true" />
+      <button
+        type="button"
+        className="hero__curl"
+        onClick={toggleCurl}
+        aria-label="open the page corner"
+      />
     </header>
   );
 }

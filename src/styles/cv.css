@@ -1,0 +1,54 @@
+/* CV page shell plus the shared footer. The /cv/ route is a separate Astro build
+   from lane L5. Footer rules live here because cv.css is the last sheet imported
+   into global.css; L0 owns base.css. */
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem clamp(20px, 4vw, 40px);
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: clamp(3rem, 8vh, 5rem) var(--edge-margin) calc(clamp(2.5rem, 6vh, 4rem) + env(safe-area-inset-bottom, 0px));
+  background-color: var(--ground);
+  color: var(--bone);
+}
+
+.footer__note {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--bone);
+}
+
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+  min-width: 0;
+}
+
+.footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--bone);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.footer__link:hover,
+.footer__link:focus-visible {
+  color: var(--bone);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
