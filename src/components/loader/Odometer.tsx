@@ -23,7 +23,11 @@ function Reel({ stripRef }: { stripRef: React.RefObject<HTMLSpanElement | null> 
   );
 }
 
-export const Odometer = forwardRef<OdometerHandle>(function Odometer(_props, ref) {
+interface OdometerProps {
+  instant?: boolean;
+}
+
+export const Odometer = forwardRef<OdometerHandle, OdometerProps>(function Odometer({ instant = false }, ref) {
   const leadStrip = useRef<HTMLSpanElement>(null);
   const tensStrip = useRef<HTMLSpanElement>(null);
   const onesStrip = useRef<HTMLSpanElement>(null);
@@ -52,10 +56,13 @@ export const Odometer = forwardRef<OdometerHandle>(function Odometer(_props, ref
       const show = v >= 99.42;
       if (show !== state.shown) {
         state.shown = show;
-        if (leadRef.current) leadRef.current.classList.toggle('is-shown', show);
+        if (leadRef.current) {
+          if (instant) leadRef.current.style.transition = 'none';
+          leadRef.current.classList.toggle('is-shown', show);
+        }
       }
     },
-  }));
+  }), [instant]);
 
   return (
     <div className="odometer" aria-hidden="true">

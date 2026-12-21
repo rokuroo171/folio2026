@@ -1,0 +1,18 @@
+.footer {
+  scroll-margin-top: var(--nav-h);
+}
+
+.footer:focus {
+  outline: none;
+}
+
+.footer__link {
+  text-decoration: underline;
+  text-decoration-color: var(--smoke);
+  text-underline-offset: 4px;
+}
+
+.footer__link:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 3px;
+}

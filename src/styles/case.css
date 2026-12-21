@@ -1,0 +1,258 @@
+.case-study .cs-title {
+  font-size: clamp(5rem, 15vw, 14rem);
+  overflow-wrap: anywhere;
+}
+
+.case-study .cs-back {
+  text-decoration: underline;
+  text-decoration-color: var(--smoke);
+  text-underline-offset: 5px;
+}
+
+.cs-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(2rem, 7vw, 7rem);
+  align-items: start;
+  margin-top: clamp(2rem, 5vw, 5rem);
+  padding-bottom: clamp(2.5rem, 7vh, 5rem);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.case-study .cs-tagline {
+  max-width: 24ch;
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.75rem);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+}
+
+.case-study .cs-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.cs-facts li {
+  overflow-wrap: anywhere;
+}
+
+.case-study .cs-repo {
+  margin: 0.75rem 0 0;
+}
+
+.cs-figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 0.55fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  margin: clamp(2rem, 5vw, 5rem) 0;
+  padding: clamp(1.25rem, 3vw, 3rem) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.cs-figure svg {
+  display: block;
+  width: 100%;
+  max-width: 680px;
+  height: auto;
+  overflow: visible;
+}
+
+.cs-figure__trace,
+.cs-figure__trace--fine {
+  fill: none;
+  stroke: var(--smoke);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cs-figure__trace--fine {
+  stroke-width: 1;
+}
+
+.cs-figure__starfield .cs-figure__star path {
+  fill: var(--bone);
+}
+
+.cs-figure__halo {
+  fill: var(--bone);
+  opacity: 0.08;
+}
+
+.cs-figure__dust circle {
+  fill: var(--smoke);
+  opacity: 0.7;
+}
+
+.cs-figure__machine path,
+.cs-figure__machine circle {
+  fill: none;
+  stroke: var(--bone);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cs-figure__machine > path:first-child {
+  fill: var(--ground-3);
+}
+
+.cs-figure__machine .cs-figure__trace--fine {
+  stroke: var(--smoke);
+  stroke-width: 1;
+}
+
+.cs-figure__weather-line {
+  fill: none;
+  stroke: var(--smoke);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cs-figure__weather path {
+  fill: none;
+  stroke: var(--bone);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cs-figure__weather .cs-figure__weather-fine {
+  stroke: var(--smoke);
+  stroke-width: 1.1;
+}
+
+.cs-figure__weather--thunder > path:first-child,
+.cs-figure__weather .cs-figure__meteor {
+  fill: var(--bone);
+  stroke: none;
+}
+
+.cs-figure__sheet path {
+  fill: var(--ground-3);
+  stroke: var(--bone);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cs-figure__sheet .cs-figure__sheet-detail {
+  fill: none;
+  stroke: var(--smoke);
+  stroke-width: 1;
+}
+
+.cs-figure__fold {
+  fill: none;
+  stroke: var(--bone);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cs-figure__mark {
+  fill: var(--bone);
+}
+
+.cs-figure__ember {
+  fill: var(--red);
+  stroke: var(--bone);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.cs-figure__label {
+  fill: var(--bone);
+  font-family: var(--font-body);
+  font-size: 28px;
+  font-weight: 500;
+  text-anchor: middle;
+}
+
+/* The drawing is scaled to about a third of its viewBox on phones, so the
+   in-diagram labels grow in SVG units to stay readable on screen. */
+@media (max-width: 860px) {
+  .cs-figure__label {
+    font-size: 44px;
+  }
+}
+
+.cs-figure figcaption {
+  max-width: 28ch;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--smoke);
+}
+
+.case-study .cs-body {
+  max-width: none;
+  margin-top: clamp(2.5rem, 7vh, 5rem);
+}
+
+.case-study .cs-section {
+  display: grid;
+  grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
+  column-gap: clamp(2rem, 7vw, 7rem);
+  align-items: start;
+  padding: clamp(1.75rem, 4vw, 3.5rem) 0;
+  margin: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.case-study .cs-section__head {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.2vw, 3rem);
+}
+
+.case-study .cs-section p {
+  max-width: 62ch;
+}
+
+.case-study .cs-section p {
+  grid-column: 2;
+}
+
+.case-study .cs-pull {
+  max-width: 22ch;
+  margin-top: clamp(2rem, 6vh, 4rem);
+}
+
+@media (max-width: 760px) {
+  .case-study .cs-title {
+    font-size: clamp(3.5rem, 18vw, 7rem);
+  }
+
+  .cs-overview {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+  }
+
+  .cs-figure {
+    display: block;
+    margin: 1.5rem 0 2rem;
+    padding: 0 0 1.25rem;
+  }
+
+  .cs-figure figcaption {
+    max-width: none;
+  }
+
+  .case-study .cs-section {
+    display: block;
+  }
+
+  .case-study .cs-section__head {
+    margin-bottom: 0.75rem;
+  }
+}

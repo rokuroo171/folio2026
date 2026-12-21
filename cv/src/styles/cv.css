@@ -2,7 +2,6 @@
   --ground: #0e0e0d;
   --bone: #f1eee7;
   --smoke: #8e8a82;
-  --red: #a4282e;
   --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif;
   --font-body: "Hanken Grotesk Variable", "Hanken Grotesk", sans-serif;
   --font-hand: "Caveat Variable", "Caveat", cursive;
@@ -17,7 +16,7 @@
 }
 
 html {
-  font-size: 16px;
+  font-size: 100%;
   color-scheme: dark;
   background-color: var(--ground);
   -webkit-text-size-adjust: 100%;
@@ -140,6 +139,7 @@ a {
   gap: 1.5rem clamp(2rem, 4vw, 4rem);
   align-items: end;
   padding: clamp(2rem, 5vh, 3.25rem) 0 clamp(2rem, 4.5vh, 3rem);
+  border-bottom: 1px solid rgba(241, 238, 231, 0.16);
 }
 
 .intro__mark {
@@ -189,7 +189,7 @@ a {
 }
 
 .work-word {
-  margin: 0 0 0.25rem;
+  margin: 0 0 0.75rem;
   font-family: var(--font-hand);
   font-size: clamp(3rem, 6vw, 4.5rem);
   font-weight: 600;
@@ -209,7 +209,8 @@ a {
   grid-template-columns: minmax(19rem, 23rem) minmax(0, 1fr);
   gap: 0 clamp(2rem, 4vw, 4rem);
   align-items: baseline;
-  padding: clamp(1.6rem, 3.5vh, 2.25rem) 0;
+  padding: clamp(1.4rem, 3vh, 2rem) 0;
+  border-top: 1px solid rgba(241, 238, 231, 0.12);
 }
 
 .project__head {
@@ -225,18 +226,25 @@ a {
   line-height: 0.95;
   letter-spacing: -0.02em;
   color: var(--bone);
-  transition: color 160ms ease;
 }
 
-.project:hover .project__name,
-.project:focus-within .project__name {
-  color: var(--red);
+.project__name a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.project__name a:hover,
+.project__name a:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
 }
 
 .project__meta {
   min-width: 0;
   margin: 0.6rem 0 0;
-  font-size: 15px;
+  font-size: 17px;
   line-height: 1.45;
 }
 
@@ -270,7 +278,7 @@ a {
 
 .project__repo {
   margin: 0.35rem 0 0;
-  font-size: 15px;
+  font-size: 17px;
 }
 
 .project__link {
@@ -297,6 +305,7 @@ a {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(2.5rem, 5vw, 4.5rem);
+  border-top: 1px solid rgba(241, 238, 231, 0.16);
 }
 
 .fact__title {
@@ -323,7 +332,7 @@ a {
 }
 
 .skills dt {
-  font-size: 15px;
+  font-size: 17px;
   color: var(--smoke);
 }
 
@@ -535,10 +544,11 @@ a {
 
 @media print {
   @page {
-    size: A4;
+    size: auto;
     margin: 14mm 15mm;
   }
 
+  :root,
   html,
   body {
     background: #ffffff;
@@ -557,10 +567,11 @@ a {
   }
 
   .intro {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4mm;
-    align-items: start;
-    padding: 0 0 8mm;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    gap: 6mm;
+    align-items: end;
+    padding: 0 0 5mm;
+    border-bottom: 0;
   }
 
   .intro__mark {
@@ -601,6 +612,8 @@ a {
 
   .block--facts {
     margin-top: 7mm;
+    padding-top: 4mm;
+    border-top: 1px solid #d8d4cc;
   }
 
   .work-word {
@@ -623,14 +636,15 @@ a {
     page-break-inside: avoid;
   }
 
-  .project:hover .project__name,
-  .project:focus-within .project__name {
-    color: #151412;
-  }
-
   .project__name {
     font-size: 16pt;
     color: #151412;
+  }
+
+  .project__name a {
+    display: inline;
+    min-height: 0;
+    text-decoration: none;
   }
 
   .project__meta {
@@ -664,19 +678,13 @@ a {
     min-height: 0;
     margin: 0;
     padding: 0;
+    color: #151412;
+    text-decoration: none;
   }
 
   a {
     color: #151412;
     text-decoration: none;
-  }
-
-  .project__link::after,
-  .contact__link::after {
-    content: " " attr(href);
-    font-family: var(--font-body);
-    font-size: 8pt;
-    color: #57534d;
   }
 
   .block--facts {
@@ -745,30 +753,7 @@ a {
     color: #151412;
   }
 
-  .contact__link::after {
-    content: " https://www.linkedin.com/in/m-rakka/";
-  }
-
   .footer {
-    justify-content: flex-start;
-    gap: 0 6mm;
-    margin-top: 8mm;
-    padding: 4mm 0 0;
-    border-top: 1px solid #d8d4cc;
-    color: #151412;
-    break-inside: avoid;
-  }
-
-  .footer__note,
-  .footer__link {
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    font-size: 9pt;
-    color: #151412;
-  }
-
-  .footer__links {
-    gap: 0 6mm;
+    display: none;
   }
 }

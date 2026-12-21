@@ -17,9 +17,15 @@ const paths = (args.paths || '/').split(',').map((p) => p.trim()).filter(Boolean
 const wait = Number(args.wait || 3500);
 const full = args.full !== '0';
 const reduced = args.reduced === '1';
-const scrolls = (args.scroll || '').split(',').map(Number).filter((n) => !Number.isNaN(n));
+const scrolls = args.scroll ? args.scroll.split(',').map(Number).filter(Number.isFinite) : [];
 const widths = (args.widths || '390,1440').split(',').map(Number);
-const chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+// Browser pick order: SHOOT_BROWSER, installed Chrome, installed Edge; Chrome path kept last so the launch error stays honest.
+const chromePath = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const edgePath = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const chrome = process.env.SHOOT_BROWSER?.trim()
+  || (fs.existsSync(chromePath) ? chromePath : '')
+  || (fs.existsSync(edgePath) ? edgePath : '')
+  || chromePath;
 
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: chrome, headless: true });
@@ -48,7 +54,8 @@ for (const width of widths) {
       errors.push(`goto: ${e.message}`);
     }
     await page.waitForTimeout(wait);
-    const slug = (p.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home') + (p.includes('?') ? '-' + p.split('?')[1].replace(/[^a-z0-9]+/gi, '-') : '');
+    const [pathname, query] = p.split('?');
+    const slug = (pathname.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home') + (query ? '-' + query.replace(/[^a-z0-9]+/gi, '-') : '');
     const info = await page.evaluate(() => ({
       title: document.title,
       docH: document.documentElement.scrollHeight,

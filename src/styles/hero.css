@@ -3,7 +3,7 @@
   position: relative;
   width: 100vw;
   height: 100dvh;
-  min-height: 600px;
+  min-height: 0;
   margin: -2rem calc(50% - 50vw) 0;
   background-color: var(--ground);
   overflow: clip;
@@ -21,7 +21,6 @@
 .hero__still {
   z-index: 1;
   opacity: 1;
-  transition: opacity 360ms ease;
 }
 
 .hero__still--away {
@@ -31,7 +30,6 @@
 .hero__scene {
   z-index: 2;
   opacity: 0;
-  transition: opacity 360ms ease;
   pointer-events: none;
 }
 
@@ -52,40 +50,53 @@
   z-index: 3;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 86% 74% at 50% 45%, rgba(14, 14, 13, 0) 42%, rgba(14, 14, 13, 0.4) 82%, rgba(9, 9, 8, 0.88) 100%),
-    linear-gradient(180deg, rgba(10, 10, 9, 0.55) 0, rgba(10, 10, 9, 0) 14%);
+    radial-gradient(ellipse 75% 64% at 62% 40%, rgba(14, 14, 13, 0) 48%, rgba(14, 14, 13, 0.28) 79%, rgba(9, 9, 8, 0.76) 100%),
+    linear-gradient(180deg, rgba(10, 10, 9, 0.48) 0, rgba(10, 10, 9, 0) 17%, rgba(10, 10, 9, 0) 78%, rgba(10, 10, 9, 0.42) 100%);
 }
 
-/* generous invisible target over the sheet corner; tap toggles the curl */
+/* The target follows the projected paper corner at every viewport size. */
 .hero__curl {
   position: absolute;
-  left: 53%;
-  top: 47%;
-  width: 30%;
-  height: 42%;
+  width: 64px;
+  height: 64px;
+  transform: translate(-50%, -50%);
   z-index: 4;
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
-  touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.hero__curl::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(241, 238, 231, 0);
+  border-radius: 56% 44% 52% 48%;
+  pointer-events: none;
+  transform: rotate(-14deg) scale(0.86);
+}
+
+.hero__curl:hover::after,
+.hero__curl:focus-visible::after,
+.hero__curl[aria-pressed="true"]::after {
+  border-color: rgba(241, 238, 231, 0.9);
+  transform: rotate(-14deg) scale(1.04);
 }
 
 .hero__curl:focus-visible {
   outline: 2px solid var(--bone);
-  outline-offset: -6px;
+  outline-offset: 4px;
+  border-radius: 50%;
 }
 
 @media (max-width: 720px) {
-  .hero {
-    min-height: 560px;
+  .hero__vignette {
+    background:
+      radial-gradient(ellipse 95% 70% at 52% 43%, rgba(14, 14, 13, 0) 48%, rgba(14, 14, 13, 0.25) 82%, rgba(9, 9, 8, 0.65) 100%),
+      linear-gradient(180deg, rgba(10, 10, 9, 0.38) 0, rgba(10, 10, 9, 0) 15%, rgba(10, 10, 9, 0) 82%, rgba(10, 10, 9, 0.3) 100%);
   }
 
-  .hero__curl {
-    left: 8%;
-    top: 46%;
-    width: 84%;
-    height: 40%;
-  }
 }

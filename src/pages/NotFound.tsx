@@ -17,6 +17,8 @@ import {
   EMAIL,
   LANDMARKS,
   REVEAL_AT,
+  TWIN_HALF_SIZE,
+  TWIN_OFFSET,
   isLandmarkComplete,
   landmarkById,
   reliefFor,
@@ -114,7 +116,6 @@ export function NotFound() {
   const stageRef = useRef<HTMLElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const firstLandmarkRef = useRef<HTMLAnchorElement>(null);
 
   const coverRef = useRef<HTMLCanvasElement | null>(null);
   const atlasRef = useRef<HTMLCanvasElement | null>(null);
@@ -150,8 +151,6 @@ export function NotFound() {
   const hotRef = useRef<{ id: string; since: number }>({ id: '', since: 0 });
   const lastWarmRef = useRef(-1e9);
   const warmTimerRef = useRef<number | null>(null);
-  const hintTimerRef = useRef<number | null>(null);
-  const hintShownRef = useRef(false);
 
   const dragRef = useRef<DragState | null>(null);
   const tearStartedRef = useRef(false);
@@ -162,7 +161,6 @@ export function NotFound() {
   const [tool, setTool] = useState<Tool>('charcoal');
   const toolRef = useRef<Tool>('charcoal');
   const [warm, setWarm] = useState<string | null>(null);
-  const [hintOn, setHintOn] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [tear, setTear] = useState<TearState | null>(null);
   const tearRef = useRef<TearState | null>(null);
@@ -238,17 +236,21 @@ export function NotFound() {
     paintNumerals(ctx, w, h);
 
     // Baked still: pre-rubbed left 4, a peek hole in the 0, suggested landmark half revealed.
-    const numeralHeight = Math.min(w, h) * 0.2;
+    const numeralHeight = Math.min(w, h) * 0.235;
     const gap = numeralHeight * 1.27;
     const centerX = w * 0.5;
     const numeralY = h * 0.33;
 
-    for (let i = 0; i <= 14; i++) {
-      const px = centerX - gap - numeralHeight * 0.34 + (i / 14) * numeralHeight * 0.68;
-      const py = numeralY + Math.sin(i * 0.85 + 0.4) * numeralHeight * 0.075;
-      stampRubPoint(ctx, px, py, numeralHeight * 0.118);
-    }
-    stampRubPoint(ctx, centerX - numeralHeight * 0.03, numeralY - numeralHeight * 0.02, numeralHeight * 0.155);
+    const fourX = centerX - gap;
+    const fourWidth = numeralHeight * 0.62;
+    const top = numeralY - numeralHeight / 2;
+    const bottom = numeralY + numeralHeight / 2;
+    const crossY = numeralY + numeralHeight * 0.02;
+    const rubWidth = numeralHeight * 0.035;
+    stampRubStroke(ctx, fourX + fourWidth * 0.16, top, fourX - fourWidth * 0.46, crossY, rubWidth);
+    stampRubStroke(ctx, fourX - fourWidth * 0.46, crossY, fourX + fourWidth * 0.46, crossY, rubWidth);
+    stampRubStroke(ctx, fourX + fourWidth * 0.16, top, fourX + fourWidth * 0.16, bottom, rubWidth);
+    stampRubPoint(ctx, centerX + fourWidth * 0.48, numeralY, numeralHeight * 0.045);
 
     const size = sketchSize(w, h);
     const suggested = suggestion.landmark;
@@ -288,7 +290,6 @@ export function NotFound() {
     uiRef.current = next;
     setUi(next);
     setWarm(null);
-    setHintOn(false);
     demoRef.current.active = false;
     demoRef.current.prev = null;
     needsAtlasRef.current = true;
@@ -298,13 +299,11 @@ export function NotFound() {
   const syncUi = useCallback(() => {
     let changed = false;
     const next: Record<string, Flags> = { ...uiRef.current };
-    let freshReveal = false;
     for (const landmark of LANDMARKS) {
       const state = progressRef.current[landmark.id];
       const flags: Flags = { charcoal: state.charcoal >= REVEAL_AT, stylus: state.stylus >= REVEAL_AT };
       const previous = uiRef.current[landmark.id];
       if (previous.charcoal !== flags.charcoal || previous.stylus !== flags.stylus) {
-        if (flags.charcoal && !previous.charcoal) freshReveal = true;
         next[landmark.id] = flags;
         changed = true;
       }
@@ -313,12 +312,6 @@ export function NotFound() {
     uiRef.current = next;
     setUi(next);
 
-    if (freshReveal && !hintShownRef.current && toolRef.current !== 'stylus') {
-      hintShownRef.current = true;
-      setHintOn(true);
-      if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
-      hintTimerRef.current = window.setTimeout(() => setHintOn(false), 9000);
-    }
   }, []);
 
   const applyRub = useCallback(
@@ -331,7 +324,8 @@ export function NotFound() {
 
       const radius = eraserRadius(toolRef.current, w, touch);
       const prev = prevRubRef.current;
-      if (prev) {
+      const activeTool = toolRef.current;
+      if (activeTool === 'charcoal' && prev) {
         stampRubStroke(ctx, prev.px, prev.py, px, py, radius);
         markDirty(
           Math.min(prev.px, px) - radius - 2,
@@ -339,7 +333,7 @@ export function NotFound() {
           Math.max(prev.px, px) + radius + 2,
           Math.max(prev.py, py) + radius + 2
         );
-      } else {
+      } else if (activeTool === 'charcoal') {
         stampRubPoint(ctx, px, py, radius);
         markDirty(px - radius - 2, py - radius - 2, px + radius + 2, py + radius + 2);
       }
@@ -353,24 +347,38 @@ export function NotFound() {
 
       if (revealedAtlasRef.current) return;
 
-      const activeTool = toolRef.current;
       const size = sketchSize(w, h);
       const markRadius = radius * 0.9;
 
-      for (const landmark of LANDMARKS) {
-        const cx = landmark.x * w;
-        const cy = landmark.y * h;
-        if (Math.hypot(px - cx, py - cy) > size * 1.05 + markRadius) continue;
-        const relief = reliefFor(landmark.id, w, h);
-        const rubbed = rubbedRef.current[landmark.id][activeTool];
-        const added = rubCells(relief, px, py, markRadius, rubbed);
-        if (!added) continue;
-        const ratio = rubbed.size / relief.cells.size;
-        const state = progressRef.current[landmark.id];
-        const wasRevealed = state[activeTool] >= REVEAL_AT;
-        state[activeTool] = ratio;
-        if (ratio >= REVEAL_AT && !wasRevealed) needsAtlasRef.current = true;
-        else if (ratio >= REVEAL_AT && activeTool === 'stylus') needsAtlasRef.current = true;
+      const from = prev ?? { px, py };
+      const distance = Math.hypot(px - from.px, py - from.py);
+      const steps = Math.max(1, Math.ceil(distance / (markRadius * 0.5)));
+      for (let step = 1; step <= steps; step++) {
+        const x = from.px + (px - from.px) * step / steps;
+        const y = from.py + (py - from.py) * step / steps;
+        for (const landmark of LANDMARKS) {
+          const state = progressRef.current[landmark.id];
+          if (activeTool === 'stylus' && state.charcoal < REVEAL_AT) continue;
+          if (state[activeTool] >= REVEAL_AT) continue;
+          const cx = landmark.x * w + (activeTool === 'stylus' ? size * TWIN_OFFSET : 0);
+          const cy = landmark.y * h;
+          const reach = activeTool === 'stylus' ? size * TWIN_HALF_SIZE * 1.42 : size * 1.05;
+          if (Math.hypot(x - cx, y - cy) > reach + markRadius) continue;
+          const relief = reliefFor(landmark.id, w, h, activeTool);
+          const rubbed = rubbedRef.current[landmark.id][activeTool];
+          if (!rubCells(relief, x, y, markRadius, rubbed)) continue;
+          const ratio = rubbed.size / relief.cells.size;
+          state[activeTool] = ratio;
+          if (activeTool === 'stylus') needsAtlasRef.current = true;
+          if (ratio >= REVEAL_AT) {
+            needsAtlasRef.current = true;
+            if (activeTool === 'charcoal') {
+              stampRubPoint(ctx, cx, cy, size * 1.3);
+              stampRubPoint(ctx, cx + size * TWIN_OFFSET, cy, size * 0.8);
+              markDirty(cx - size * 1.4, cy - size * 1.4, cx + size * 2.1, cy + size * 1.4);
+            }
+          }
+        }
       }
       syncUi();
 
@@ -646,9 +654,7 @@ export function NotFound() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Tab' || reduced || revealedAtlasRef.current) return;
       if (event.altKey || event.ctrlKey || event.metaKey) return;
-      event.preventDefault();
       finishAtlas();
-      window.requestAnimationFrame(() => firstLandmarkRef.current?.focus());
     };
     window.addEventListener('keydown', onKey);
 
@@ -659,7 +665,6 @@ export function NotFound() {
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('keydown', onKey);
       if (warmTimerRef.current) window.clearTimeout(warmTimerRef.current);
-      if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
       if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
     };
   }, [finishAtlas, markDirty, paintAtlasNow, paintCoverNow, reduced, spawnDust, suggestion]);
@@ -683,7 +688,6 @@ export function NotFound() {
     toolRef.current = next;
     prevRubRef.current = null;
     setTool(next);
-    if (next === 'stylus') setHintOn(false);
   }, []);
 
   const pointFromEvent = useCallback((clientX: number, clientY: number) => {
@@ -794,19 +798,26 @@ export function NotFound() {
 
   /* Exit: tap, drag to an edge, or keyboard Enter on a completed landmark. */
 
+  const goToLandmark = useCallback((landmark: Landmark) => {
+    if (landmark.kind === 'contact') {
+      setPanelOpen(true);
+    } else if (landmark.path === '/cv/') {
+      // The CV is a separate static site served outside the React router.
+      window.location.assign(landmark.path);
+    } else {
+      navigate(landmark.path);
+    }
+  }, [navigate]);
+
   const startTear = useCallback(
     (landmark: Landmark, origin: { x: number; y: number }, direction?: { x: number; y: number }) => {
       if (tearStartedRef.current) return;
       tearStartedRef.current = true;
       setWarm(null);
-      setHintOn(false);
 
       if (reduced) {
-        if (landmark.kind === 'contact') {
-          setPanelOpen(true);
-        } else {
-          navigate(landmark.path);
-        }
+        tearStartedRef.current = false;
+        goToLandmark(landmark);
         return;
       }
 
@@ -830,7 +841,7 @@ export function NotFound() {
       }
       setTear({ landmark, origin, direction: dir });
     },
-    [navigate, reduced]
+    [goToLandmark, reduced]
   );
 
   const handleTearDone = useCallback(() => {
@@ -838,12 +849,8 @@ export function NotFound() {
     if (!active) return;
     tearStartedRef.current = false;
     setTear(null);
-    if (active.landmark.kind === 'contact') {
-      setPanelOpen(true);
-    } else {
-      navigate(active.landmark.path);
-    }
-  }, [navigate]);
+    goToLandmark(active.landmark);
+  }, [goToLandmark]);
 
   const settlePaper = useCallback(() => {
     const inner = innerRef.current;
@@ -919,18 +926,11 @@ export function NotFound() {
       }
 
       if (distance >= TEAR_DRAG) {
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-        const left = drag.originX;
-        const right = vw - drag.originX;
-        const top = drag.originY;
-        const bottom = vh - drag.originY;
-        const nearest = Math.min(left, right, top, bottom);
         const towardEdge =
-          (nearest === left && dx < -30) ||
-          (nearest === right && dx > 30) ||
-          (nearest === top && dy < -30) ||
-          (nearest === bottom && dy > 30);
+          (dx < -30 && -dx >= Math.abs(dy)) ||
+          (dx > 30 && dx >= Math.abs(dy)) ||
+          (dy < -30 && -dy >= Math.abs(dx)) ||
+          (dy > 30 && dy >= Math.abs(dx));
         if (towardEdge) {
           suppressClickRef.current = true;
           startTear(
@@ -952,10 +952,11 @@ export function NotFound() {
     (event: React.MouseEvent<HTMLAnchorElement>, landmark: Landmark) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      if (suppressClickRef.current) {
+      if (suppressClickRef.current && event.detail !== 0) {
         suppressClickRef.current = false;
         return;
       }
+      suppressClickRef.current = false;
       if (tearStartedRef.current) return;
       if (!isLandmarkComplete(progressRef.current[landmark.id])) return;
       const rect = event.currentTarget.getBoundingClientRect();
@@ -981,7 +982,12 @@ export function NotFound() {
 
   return (
     <main className="not-found" data-reduced={reduced ? 'true' : undefined}>
-      <section ref={stageRef} className="not-found__stage" aria-label="charcoal sheet over a hand-drawn atlas">
+      <section
+        ref={stageRef}
+        className="not-found__stage"
+        aria-label="charcoal sheet over a hand-drawn atlas"
+        aria-describedby={!finale ? 'not-found-instruction' : undefined}
+      >
         <div
           ref={innerRef}
           className="not-found__sheet"
@@ -1000,9 +1006,6 @@ export function NotFound() {
                 <WaxStamp />
                 <div className="not-found__finale-text">
                   <p className="not-found__hand">you rubbed everything. let's talk.</p>
-                  <a className="not-found__mail" href={`mailto:${EMAIL}`}>
-                    {EMAIL}
-                  </a>
                 </div>
               </div>
             ) : (
@@ -1010,6 +1013,11 @@ export function NotFound() {
                 <p className="not-found__copy">a wrong turn is still a turn.</p>
                 {suggestion.matched && (
                   <p className="not-found__hint">did you mean {suggestion.landmark.name}?</p>
+                )}
+                {!reduced && (
+                  <p className="not-found__instruction" id="not-found-instruction">
+                    {tool === 'stylus' ? 'rub the grid' : stylusVisible ? 'select the stylus to fill the grid' : 'rub the sheet'}
+                  </p>
                 )}
               </>
             )}
@@ -1021,13 +1029,12 @@ export function NotFound() {
             </span>
           )}
 
-          {LANDMARKS.map((landmark, index) => {
+          {LANDMARKS.map((landmark) => {
             const flags = ui[landmark.id];
             const complete = flags.charcoal && flags.stylus;
             return (
               <a
                 key={landmark.id}
-                ref={index === 0 ? firstLandmarkRef : undefined}
                 href={landmark.path}
                 draggable={false}
                 className={`not-found__landmark${complete ? ' is-complete' : ''}`}
@@ -1051,16 +1058,15 @@ export function NotFound() {
         </div>
       </section>
 
-      <div className="not-found__bar">
+      <div className={`not-found__bar${finale ? ' not-found__bar--finale' : ''}`}>
         <Link to="/" className="not-found__home">
           home
         </Link>
         {!reduced && <Tray tool={tool} stylusVisible={stylusVisible} onSelect={selectTool} />}
-        <span className="not-found__bar-end" aria-hidden="true" />
-        {hintOn && (
-          <p className="not-found__hint-note" aria-hidden="true">
-            the stylus finishes the grid
-          </p>
+        {finale ? (
+          <a className="not-found__mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        ) : (
+          <span className="not-found__bar-end" aria-hidden="true" />
         )}
       </div>
 

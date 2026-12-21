@@ -1,7 +1,42 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+
+function projectPlates(): Plugin {
+  const id = 'virtual:project-plates';
+  const resolvedId = `\0${id}`;
+  let directory = '';
+
+  return {
+    name: 'project-plates',
+    configResolved(config) {
+      directory = resolve(config.publicDir, 'work');
+    },
+    resolveId(source) {
+      if (source === id) return resolvedId;
+    },
+    load(source) {
+      if (source !== resolvedId) return;
+      const files = existsSync(directory)
+        ? readdirSync(directory, { withFileTypes: true })
+          .filter((entry) => entry.isFile() && entry.name.endsWith('.webp'))
+          .map((entry) => entry.name)
+          .sort()
+        : [];
+      return `export const projectPlates = ${JSON.stringify(files)};`;
+    },
+    configureServer(server) {
+      const update = (file: string) => {
+        if (dirname(resolve(file)) !== directory || !file.endsWith('.webp')) return;
+        const module = server.moduleGraph.getModuleById(resolvedId);
+        if (module) server.moduleGraph.invalidateModule(module);
+        server.ws.send({ type: 'full-reload' });
+      };
+      server.watcher.on('add', update).on('unlink', update);
+    },
+  };
+}
 
 function static404(): Plugin {
   return {
@@ -42,10 +77,10 @@ function cvStaticRoute(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), static404(), cvStaticRoute()],
+  plugins: [react(), projectPlates(), static404(), cvStaticRoute()],
   server: {
     watch: {
-      ignored: ['**/.local/**', '**/tools/**', '**/shots/**', '**/.superpowers/**', '**/cv/**', '**/tasks/**', '**/docs/**', '**/public/**', '**/dist/**'],
+      ignored: ['**/.local/**', '**/tools/**', '**/shots/**', '**/.superpowers/**', '**/cv/**', '**/tasks/**', '**/docs/**', '**/dist/**'],
       usePolling: true,
       interval: 300,
     },

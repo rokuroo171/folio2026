@@ -11,8 +11,9 @@ import {
   HAND_TIP,
   loadHandPaths,
 } from './closing/art';
-import { Cutscene } from './closing/Cutscene';
+import { Cutscene, type CutsceneRest } from './closing/Cutscene';
 import { Ember } from './closing/Ember';
+import { warmBurst } from './closing/burst';
 import { ArtStudio } from './ArtStudio';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -43,6 +44,7 @@ export function ClosingHand() {
   const studioRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const [handPaths, setHandPaths] = useState<string[] | null>(null);
+  const [cutPose, setCutPose] = useState<CutsceneRest | null>(null);
   const [cutting, setCutting] = useState(false);
   const [opened, setOpened] = useState(false);
   const reduced = useRef(prefersReducedMotion()).current;
@@ -52,10 +54,29 @@ export function ClosingHand() {
     void loadHandPaths().then((paths) => {
       if (alive) setHandPaths(paths);
     });
+    const warm = new Image();
+    warm.src = '/art/hands-dove.webp';
     return () => {
       alive = false;
+      warm.src = '';
     };
   }, []);
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap || reduced) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          warmBurst();
+          io.disconnect();
+        }
+      },
+      { rootMargin: '600px' },
+    );
+    io.observe(wrap);
+    return () => io.disconnect();
+  }, [reduced]);
 
   const pose = useCallback((p: number) => {
     const adam = adamRef.current;
@@ -72,13 +93,11 @@ export function ClosingHand() {
       x: -((1 - e) * aw * SPREAD + e * gap * 0.5),
       y: (1 - e) * ah * 0.22,
       rotation: (1 - e) * -ROT,
-      opacity: 0.35 + e * 0.65,
     });
     gsap.set(god, {
       x: (1 - e) * gw * SPREAD + e * gap * 0.5,
       y: -(1 - e) * gh * 0.18,
       rotation: (1 - e) * ROT,
-      opacity: 0.2 + e * 0.8,
     });
     const scale = EMBER_SCALE_MIN + e * (1 - EMBER_SCALE_MIN);
     ember.style.setProperty('--ember-scale', scale.toFixed(3));
@@ -87,19 +106,37 @@ export function ClosingHand() {
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
-    pose(0);
+    // Reduced motion rests on the composed stage: both hands whole at the meet
+    // point with the ember at full hit size, no scroll driver.
+    pose(reduced ? 1 : 0);
     if (reduced) return;
     const trigger = ScrollTrigger.create({
       trigger: wrap,
       start: 'top bottom',
-      end: 'bottom bottom',
+      end: 'top top',
       scrub: true,
       onUpdate: (self) => pose(self.progress),
       onRefresh: (self) => pose(self.progress),
     });
     triggerRef.current = trigger;
     pose(trigger.progress);
+    // The home sections can change height after fonts and images load.
+    // Refresh this trigger when their layout shifts the closing section.
+    let frame = 0;
+    let active = true;
+    const refresh = () => {
+      if (!active) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => trigger.refresh());
+    };
+    const layout = new ResizeObserver(refresh);
+    const preceding = wrap.previousElementSibling;
+    if (preceding) layout.observe(preceding);
+    void document.fonts.ready.then(refresh);
     return () => {
+      active = false;
+      layout.disconnect();
+      cancelAnimationFrame(frame);
       trigger.kill();
       triggerRef.current = null;
     };
@@ -110,13 +147,21 @@ export function ClosingHand() {
     triggerRef.current?.kill();
     triggerRef.current = null;
     const stage = stageRef.current;
-    if (stage && !reduced) {
-      gsap.to(stage, { opacity: 0, duration: 0.3, ease: 'power2.out', overwrite: true });
-    }
+    if (stage && !reduced) gsap.set(stage, { visibility: 'hidden' });
     if (reduced || (handPaths !== null && handPaths.length === 0)) {
       setOpened(true);
       return;
     }
+    const fallbackGap = meetGap(window.innerWidth);
+    const readPose = (el: HTMLDivElement | null, fallbackX: number) => (el ? {
+      x: Number(gsap.getProperty(el, 'x')) || 0,
+      y: Number(gsap.getProperty(el, 'y')) || 0,
+      rotation: Number(gsap.getProperty(el, 'rotation')) || 0,
+    } : { x: fallbackX, y: 0, rotation: 0 });
+    setCutPose({
+      charcoal: readPose(adamRef.current, -fallbackGap / 2),
+      ascii: readPose(godRef.current, fallbackGap / 2),
+    });
     setCutting(true);
   }, [cutting, opened, reduced, handPaths]);
 
@@ -126,29 +171,31 @@ export function ClosingHand() {
   }, []);
 
   useLayoutEffect(() => {
-    if (!opened) return;
+    if (!opened && !cutting) return;
     const studio = studioRef.current;
     if (!studio) return;
     const top = Math.max(0, studio.getBoundingClientRect().top + window.scrollY);
     window.scrollTo(0, top);
     window.dispatchEvent(new Event('scroll'));
-    ScrollTrigger.refresh();
-  }, [opened]);
+  }, [opened, cutting]);
 
-  if (opened) {
+  if (opened || cutting) {
     return (
-      <section
-        ref={studioRef}
-        id="contact"
-        className="closing--studio"
-        aria-labelledby="closing-heading"
-        style={{ minHeight: '100dvh', display: 'grid', alignContent: 'center' }}
-      >
-        <h2 id="closing-heading" className="sr-only">
-          contact
-        </h2>
-        <ArtStudio />
-      </section>
+      <>
+        <section
+          ref={studioRef}
+          id="contact"
+          className="closing--studio"
+          aria-labelledby="closing-heading"
+          inert={!opened || undefined}
+        >
+          <h2 id="closing-heading" className="sr-only">
+            contact
+          </h2>
+          <ArtStudio mode={opened ? undefined : 'peek'} />
+        </section>
+        {cutting && cutPose ? <Cutscene rest={cutPose} onDone={reveal} /> : null}
+      </>
     );
   }
 
@@ -200,7 +247,6 @@ export function ClosingHand() {
           </span>
         </div>
       </section>
-      {cutting ? <Cutscene handPaths={handPaths} onDone={reveal} /> : null}
     </>
   );
 }

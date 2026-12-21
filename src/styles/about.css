@@ -1,0 +1,42 @@
+.about {
+  position: relative;
+  z-index: 1;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: calc(var(--nav-h) + clamp(5rem, 14vh, 11rem)) var(--edge-margin) clamp(5rem, 12vh, 9rem);
+  color: var(--bone);
+}
+
+.about__inner {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.about__drawn {
+  width: 100%;
+  font-size: clamp(42px, 8.5vw, 132px);
+}
+
+.about__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--bone);
+}
+
+.about__copy {
+  max-width: 49ch;
+  margin: clamp(2.5rem, 6vh, 4.5rem) 0 0 auto;
+  font-family: var(--font-body);
+  font-size: clamp(1.125rem, 1.4vw, 1.375rem);
+  line-height: 1.6;
+  color: var(--bone);
+  text-wrap: pretty;
+}
+
+@media (max-width: 720px) {
+  .about__copy {
+    margin-left: 0;
+  }
+}

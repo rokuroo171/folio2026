@@ -1,5 +1,5 @@
 // Small bridge between the loader and the hero without coupling their props.
-// The loader waits for the real still paint and signals the reveal; the hero
+// The loader waits for the still paint and signals the reveal; the hero
 // arms its automatic dust sweep from that moment.
 
 let stillPainted = false;

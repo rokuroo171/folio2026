@@ -2,73 +2,14 @@
 // wordmark left, curled sheet right, dust already swept along a diagonal.
 
 import type { Grains } from '../../lib/dust';
-import { drawStill } from '../../lib/dust';
+import { DUST, drawStill } from '../../lib/dust';
+import { createCharcoalRoomTexture } from '../../lib/charcoalRoom';
+import { createCharcoalSheetTexture } from '../../lib/charcoalSheet';
 import type { HeroLayout } from '../../lib/heroTextures';
-import { PAPER_TEX, paperPointToScreen, paperScreenRect } from '../../lib/heroTextures';
-
-function seeded(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { paperPointToScreen, paperScreenRect } from '../../lib/heroTextures';
 
 function paintRoom(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  ctx.fillStyle = '#0b0b0a';
-  ctx.fillRect(0, 0, w, h);
-
-  const wall = ctx.createRadialGradient(w * 0.44, h * 0.4, 0, w * 0.48, h * 0.46, Math.max(w, h) * 0.78);
-  wall.addColorStop(0, '#201f1c');
-  wall.addColorStop(0.42, '#171614');
-  wall.addColorStop(0.78, '#111110');
-  wall.addColorStop(1, '#0b0b0a');
-  ctx.fillStyle = wall;
-  ctx.fillRect(0, 0, w, h);
-
-  const left = ctx.createLinearGradient(0, 0, w * 0.28, 0);
-  left.addColorStop(0, 'rgba(8,8,7,0.72)');
-  left.addColorStop(1, 'rgba(8,8,7,0)');
-  ctx.fillStyle = left;
-  ctx.fillRect(0, 0, w * 0.28, h);
-
-  const right = ctx.createLinearGradient(w, 0, w * 0.72, 0);
-  right.addColorStop(0, 'rgba(8,8,7,0.66)');
-  right.addColorStop(1, 'rgba(8,8,7,0)');
-  ctx.fillStyle = right;
-  ctx.fillRect(w * 0.72, 0, w * 0.28, h);
-
-  const light = ctx.createRadialGradient(w * 0.3, h * 0.46, 0, w * 0.3, h * 0.46, w * 0.36);
-  light.addColorStop(0, 'rgba(241,238,231,0.05)');
-  light.addColorStop(0.5, 'rgba(241,238,231,0.02)');
-  light.addColorStop(1, 'rgba(241,238,231,0)');
-  ctx.fillStyle = light;
-  ctx.fillRect(0, 0, w, h);
-
-  const sheetLight = ctx.createRadialGradient(w * 0.735, h * 0.46, 0, w * 0.735, h * 0.46, w * 0.24);
-  sheetLight.addColorStop(0, 'rgba(241,238,231,0.07)');
-  sheetLight.addColorStop(0.55, 'rgba(241,238,231,0.02)');
-  sheetLight.addColorStop(1, 'rgba(241,238,231,0)');
-  ctx.fillStyle = sheetLight;
-  ctx.fillRect(0, 0, w, h);
-
-  // floor falloff and wall meets floor
-  const floor = ctx.createLinearGradient(0, h * 0.8, 0, h);
-  floor.addColorStop(0, 'rgba(7,7,6,0)');
-  floor.addColorStop(1, 'rgba(7,7,6,0.75)');
-  ctx.fillStyle = floor;
-  ctx.fillRect(0, h * 0.8, w, h * 0.2);
-
-  const rand = seeded(4141);
-  for (let i = 0; i < 2600; i++) {
-    const x = rand() * w;
-    const y = rand() * h;
-    const a = 0.012 + rand() * 0.03;
-    ctx.fillStyle = `rgba(241,238,231,${a.toFixed(3)})`;
-    ctx.fillRect(x, y, rand() > 0.9 ? 2 : 1, 1);
-  }
+  ctx.drawImage(createCharcoalRoomTexture(), 0, 0, w, h);
 }
 
 function paintWordmark(ctx: CanvasRenderingContext2D, layout: HeroLayout) {
@@ -94,7 +35,9 @@ function paintWordmark(ctx: CanvasRenderingContext2D, layout: HeroLayout) {
   ctx.fillText(text, cx, cy);
 }
 
-function paintPaper(ctx: CanvasRenderingContext2D, layout: HeroLayout) {
+type PaperPoint = readonly [number, number];
+
+export function paintPaper(ctx: CanvasRenderingContext2D, layout: HeroLayout, curl = layout.restCurl) {
   const rect = paperScreenRect(layout);
   const box = layout.paper;
   const angle = Math.atan2(
@@ -103,136 +46,155 @@ function paintPaper(ctx: CanvasRenderingContext2D, layout: HeroLayout) {
   );
   const w = rect.width;
   const h = rect.height;
-  const cx = rect.left + w / 2;
-  const cy = rect.top + h / 2;
+  const radius = layout.curlRadius / box.w * w;
+  const thetaMax = Math.max(0.0001, curl * 2.75);
+  const bendRadius = radius / thetaMax;
+  const diagonal = Math.SQRT1_2;
+
+  // Project the same cylindrical bend used by the paper shader.
+  const project = (x: number, y: number): PaperPoint => {
+    const distance = (x + h - y) * diagonal;
+    if (distance >= radius) return [x, y];
+    const travel = radius - distance;
+    const theta = travel / bendRadius;
+    const shift = (travel - bendRadius * Math.sin(theta)) * diagonal;
+    return [x + shift, y - shift];
+  };
+  const trace = (points: Array<[number, number]>) => {
+    ctx.beginPath();
+    points.forEach(([x, y], index) => {
+      const next = points[(index + 1) % points.length];
+      for (let step = 0; step < 32; step++) {
+        const t = step / 32;
+        const [px, py] = project(x + (next[0] - x) * t, y + (next[1] - y) * t);
+        if (index === 0 && step === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+    });
+    ctx.closePath();
+  };
 
   ctx.save();
-  ctx.translate(cx, cy);
+  ctx.translate(rect.left + w / 2, rect.top + h / 2);
   ctx.rotate(angle);
   ctx.translate(-w / 2, -h / 2);
 
-  // soft shadow on the wall
+  const perimeter: Array<[number, number]> = [[0, 0], [w, 0], [w, h], [0, h]];
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.55)';
-  ctx.shadowBlur = Math.min(w, h) * 0.09;
-  ctx.shadowOffsetX = w * 0.02;
-  ctx.shadowOffsetY = h * 0.03;
-  ctx.fillStyle = '#e9e5dc';
-  ctx.fillRect(0, 0, w, h);
+  trace(perimeter);
+  ctx.shadowColor = 'rgba(0,0,0,0.72)';
+  ctx.shadowBlur = Math.min(w, h) * 0.12;
+  ctx.shadowOffsetX = w * 0.035;
+  ctx.shadowOffsetY = h * 0.045;
+  ctx.fillStyle = '#24231f';
+  ctx.fill();
   ctx.restore();
 
-  const body = ctx.createLinearGradient(0, 0, w * 0.85, h);
-  body.addColorStop(0, '#f5f2ea');
-  body.addColorStop(0.55, '#eeeae1');
-  body.addColorStop(1, '#e1dcd0');
-  ctx.fillStyle = body;
+  ctx.save();
+  trace(perimeter);
+  ctx.clip();
+  ctx.drawImage(createCharcoalSheetTexture(), 0, 0, w, h);
+  const light = ctx.createLinearGradient(0, 0, w * 0.86, h);
+  light.addColorStop(0, 'rgba(255,251,241,0.15)');
+  light.addColorStop(0.48, 'rgba(255,251,241,0)');
+  light.addColorStop(1, 'rgba(42,39,34,0.16)');
+  ctx.fillStyle = light;
   ctx.fillRect(0, 0, w, h);
 
-  // paper grain
-  const rand = seeded(8080);
-  for (let i = 0; i < 1800; i++) {
-    const x = rand() * w;
-    const y = rand() * h;
-    const a = 0.015 + rand() * 0.035;
-    ctx.fillStyle = `rgba(80,74,64,${a.toFixed(3)})`;
-    ctx.fillRect(x, y, 1, 1);
+  // The ink is visible on the front when the lifted corner opens.
+  const ink = Math.max(0, Math.min(1, (curl - 0.28) / 0.32));
+  if (ink > 0) {
+    ctx.save();
+    ctx.globalAlpha *= ink * ink * (3 - 2 * ink);
+    ctx.translate(w * 0.74, h * 0.15);
+    ctx.rotate(-0.035);
+    const size = Math.min(w * 0.052, h * 0.042);
+    ctx.fillStyle = '#1f1e1b';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `400 ${size.toFixed(1)}px "Caveat Variable", "Caveat", cursive`;
+    ctx.fillText('there is more', 0, -size * 0.63, w * 0.42);
+    ctx.fillText('on the other side', 0, size * 0.48, w * 0.42);
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Past the tangent, the underside turns toward the viewer.
+  const turn = radius * (1 - Math.PI / (2 * thetaMax));
+  if (turn > 0) {
+    const reach = Math.min(turn / diagonal, w, h);
+    const underside: Array<[number, number]> = [[0, h], [reach, h], [0, h - reach]];
+    ctx.save();
+    trace(underside);
+    ctx.clip();
+    const back = ctx.createLinearGradient(0, h - reach, reach * 0.8, h);
+    back.addColorStop(0, '#b8af9e');
+    back.addColorStop(0.23, '#ddd5c5');
+    back.addColorStop(0.55, '#f4eee0');
+    back.addColorStop(0.79, '#e8e0d1');
+    back.addColorStop(1, '#aaa190');
+    ctx.fillStyle = back;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
   }
 
-  const edge = ctx.createLinearGradient(0, 0, 0, h);
-  edge.addColorStop(0, 'rgba(28,25,21,0.06)');
-  edge.addColorStop(0.08, 'rgba(28,25,21,0)');
-  edge.addColorStop(0.92, 'rgba(28,25,21,0)');
-  edge.addColorStop(1, 'rgba(28,25,21,0.16)');
-  ctx.fillStyle = edge;
-  ctx.fillRect(0, 0, w, h);
-
-  // corner curl: crease, lifted flap, rim light and crease shadow
-  const f = Math.min(w, h) * 0.42;
-  const axisL: [number, number] = [0, h - f * 0.96];
-  const axisR: [number, number] = [f * 1.08, h - f * 0.02];
-
-  // shadow cast by the flap onto the sheet
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(axisL[0], axisL[1]);
-  ctx.lineTo(axisR[0], axisR[1]);
-  ctx.lineTo(axisR[0] + f * 0.14, h - f * 0.42);
-  ctx.lineTo(f * 0.18, h - f * 0.12);
-  ctx.closePath();
-  ctx.filter = `blur(${Math.round(f * 0.12)}px)`;
-  ctx.fillStyle = 'rgba(55,50,42,0.28)';
-  ctx.fill();
-  ctx.filter = 'none';
-  ctx.restore();
-
-  // the hole the lifted corner leaves behind
-  ctx.beginPath();
-  ctx.moveTo(0, h);
-  ctx.lineTo(0, h - f * 0.14);
-  ctx.quadraticCurveTo(f * 0.08, h - f * 0.06, f * 0.2, h);
-  ctx.closePath();
-  ctx.fillStyle = 'rgba(20,18,15,0.8)';
-  ctx.fill();
-
-  const flap = ctx.createLinearGradient(0, h - f, f * 0.95, h);
-  flap.addColorStop(0, '#c9c3b5');
-  flap.addColorStop(0.24, '#e7e2d6');
-  flap.addColorStop(0.52, '#f4f1e9');
-  flap.addColorStop(0.8, '#faf7f0');
-  flap.addColorStop(1, '#efebe1');
-  ctx.beginPath();
-  ctx.moveTo(axisL[0], axisL[1]);
-  ctx.bezierCurveTo(f * 0.18, h - f * 0.62, f * 0.52, h - f * 0.26, f * 0.98, h - f * 0.03);
-  ctx.bezierCurveTo(f * 0.86, h + f * 0.09, f * 0.36, h + f * 0.06, 0, h);
-  ctx.closePath();
-  ctx.fillStyle = flap;
-  ctx.fill();
-
-  // warm bounce on the underside
-  ctx.save();
-  ctx.clip();
-  const bounce = ctx.createRadialGradient(f * 0.22, h - f * 0.18, 0, f * 0.22, h - f * 0.18, f * 0.7);
-  bounce.addColorStop(0, 'rgba(255,251,240,0.5)');
-  bounce.addColorStop(1, 'rgba(255,251,240,0)');
-  ctx.fillStyle = bounce;
-  ctx.fillRect(0, h - f, f * 1.1, f * 1.15);
-  ctx.restore();
-
-  // crease line
-  ctx.beginPath();
-  ctx.moveTo(axisL[0] + 1, axisL[1] + 1);
-  ctx.lineTo(axisR[0], axisR[1]);
-  ctx.strokeStyle = 'rgba(62,57,48,0.42)';
-  ctx.lineWidth = Math.max(1, f * 0.014);
+  trace(perimeter);
+  ctx.strokeStyle = 'rgba(222,213,195,0.23)';
+  ctx.lineWidth = Math.max(0.65, w * 0.002);
   ctx.stroke();
-
-  // rim along the lifted edge
-  ctx.beginPath();
-  ctx.moveTo(axisL[0], axisL[1]);
-  ctx.bezierCurveTo(f * 0.18, h - f * 0.62, f * 0.52, h - f * 0.26, f * 0.98, h - f * 0.03);
-  ctx.strokeStyle = 'rgba(255,253,246,0.55)';
-  ctx.lineWidth = Math.max(1, f * 0.008);
-  ctx.stroke();
-
-  // the handwritten note, drawn over the curled corner the way the 3D scene
-  // billboards its note plane there
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, 0, w, h);
-  ctx.clip();
-
-  const noteSize = Math.max(11, w * 0.081);
-  ctx.translate(w * 0.33, h * 0.8 + noteSize * 0.18);
-  ctx.rotate(-0.04);
-  ctx.fillStyle = '#2d2b27';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = `400 ${noteSize.toFixed(1)}px "Caveat Variable", "Caveat", cursive`;
-  ctx.fillText('there is more', 0, -noteSize * 0.7);
-  ctx.fillText('on the other side', 0, noteSize * 0.43);
   ctx.restore();
-
-  ctx.restore();
+}
+// Match the soft radial falloff of the WebGL point shader using a cached sprite.
+let dustSprite: HTMLCanvasElement | undefined;
+function getDustSprite() {
+  if (dustSprite) return dustSprite;
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = 32;
+  const context = sprite.getContext("2d");
+  if (!context) return null;
+  const gradient = context.createRadialGradient(16, 16, 0, 16, 16, 16);
+  for (let i = 0; i <= 16; i++) {
+    const t = i / 16;
+    const edge = Math.max(0, Math.min(1, (t * 0.5 - 0.06) / 0.44));
+    const alpha = 1 - edge * edge * (3 - 2 * edge);
+    gradient.addColorStop(t, "rgba(112,107,97," + alpha + ")");
+  }
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 32, 32);
+  dustSprite = sprite;
+  return sprite;
+}
+function paintSoftDust(ctx: CanvasRenderingContext2D, grains: Grains, sim: Parameters<typeof drawStill>[2], w: number, h: number, sparse: boolean) {
+  const sprite = getDustSprite();
+  if (!sprite) return;
+  const aspect = w / h;
+  const diagonal = Math.sqrt(aspect * aspect + 1);
+  for (let i = 0; i < grains.count; i++) {
+    let x = grains.home[i * 2];
+    let y = grains.home[i * 2 + 1];
+    for (const point of sim.trail) {
+      const dx = (x - point.x) * aspect;
+      const dy = y - point.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance >= point.radius || distance < 0.0001) continue;
+      const push = (1 - distance / point.radius) * point.strength * DUST.pushDistance;
+      x += dx / distance * push * 0.5;
+      y += dy / distance * push;
+    }
+    const band = Math.abs(x * aspect + y - 1) / diagonal;
+    if (band < 0.075) continue;
+    if (band < 0.17) {
+      const edge = (band - 0.075) / 0.095;
+      x += (x - 0.5) * 0.08 * (1 - edge);
+      y += (y - 0.5) * 0.08 * (1 - edge);
+    }
+    const depth = grains.depth[i];
+    const distance = 6.4 - (-1.9 + 4.3 * depth);
+    const size = grains.size[i] * 5.4 / Math.max(1.4, distance);
+    ctx.globalAlpha = grains.alpha[i] * 0.8 * (sparse ? 0.7 : 1);
+    ctx.drawImage(sprite, x * w - size / 2, y * h - size / 2, size, size);
+  }
+  ctx.globalAlpha = 1;
 }
 
 export function paintHeroStill(
@@ -240,7 +202,7 @@ export function paintHeroStill(
   layout: HeroLayout,
   grains: Grains,
   sim: Parameters<typeof drawStill>[2],
-  options: { sparse?: boolean } = {},
+  options: { sparse?: boolean; backdropOnly?: boolean; showWordmark?: boolean; omitPaper?: boolean; curl?: number } = {},
 ) {
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   const w = window.innerWidth;
@@ -256,27 +218,12 @@ export function paintHeroStill(
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   paintRoom(ctx, w, h);
-  paintWordmark(ctx, layout);
-  paintPaper(ctx, layout);
-  drawStill(ctx, grains, sim, w, h, dpr, { sparse: options.sparse, swept: true });
+  if (options.showWordmark !== false) paintWordmark(ctx, layout);
+  if (!options.omitPaper) paintPaper(ctx, layout, options.curl);
+  if (!options.backdropOnly) {
+    paintSoftDust(ctx, grains, sim, w, h, options.sparse ?? false);
+  }
 
-  const vignette = ctx.createRadialGradient(w * 0.5, h * 0.46, Math.min(w, h) * 0.2, w * 0.5, h * 0.48, Math.max(w, h) * 0.72);
-  vignette.addColorStop(0, 'rgba(14,14,13,0)');
-  vignette.addColorStop(0.62, 'rgba(14,14,13,0.14)');
-  vignette.addColorStop(0.86, 'rgba(14,14,13,0.48)');
-  vignette.addColorStop(1, 'rgba(14,14,13,0.82)');
-  ctx.fillStyle = vignette;
-  ctx.fillRect(0, 0, w, h);
-
-  const top = ctx.createLinearGradient(0, 0, 0, h * 0.16);
-  top.addColorStop(0, 'rgba(10,10,9,0.55)');
-  top.addColorStop(1, 'rgba(10,10,9,0)');
-  ctx.fillStyle = top;
-  ctx.fillRect(0, 0, w, h * 0.16);
-
+  // The shared CSS vignette sits above both the canvas and WebGL scenes.
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
-
-// Only used to keep the texture constants referenced; paper aspect comes from
-// the shared layout, not the raw texture.
-export const PAPER_ASPECT = PAPER_TEX.h / PAPER_TEX.w;

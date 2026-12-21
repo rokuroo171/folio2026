@@ -194,19 +194,6 @@ export function drawLandmarkSketch(
   ctx.restore();
 }
 
-export function drawRoughOutline(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  size: number
-): void {
-  const rnd = rng(hash('outline'));
-  ctx.save();
-  ctx.lineWidth = 1;
-  roughRect(ctx, rnd, x - size * 1.25, y - size * 1.25, size * 2.5, size * 2.5);
-  ctx.restore();
-}
-
 export function drawCutNumeral(
   ctx: CanvasRenderingContext2D,
   digit: '4' | '0',
@@ -246,9 +233,9 @@ export function drawCutNumeral(
 
   const tilt = (rnd() - 0.5) * 0.045;
   const passes = [
-    { width: Math.max(12, height * 0.11), color: 'rgba(4, 4, 3, 0.9)', dx: height * 0.022, dy: height * 0.028 },
-    { width: Math.max(9, height * 0.085), color: '#2b2925', dx: 0, dy: 0 },
-    { width: Math.max(2, height * 0.016), color: 'rgba(241, 238, 231, 0.3)', dx: -height * 0.016, dy: -height * 0.02 },
+    { width: Math.max(12, height * 0.2), color: 'rgba(4, 4, 3, 0.95)', dx: -height * 0.022, dy: -height * 0.028 },
+    { width: Math.max(9, height * 0.155), color: '#514c42', dx: 0, dy: 0 },
+    { width: Math.max(2, height * 0.025), color: 'rgba(241, 238, 231, 0.56)', dx: height * 0.016, dy: height * 0.028 },
   ];
 
   for (const pass of passes) {

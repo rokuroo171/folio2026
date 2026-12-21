@@ -1,21 +1,6 @@
-import type { ProjectSlug } from '../data/projects';
+import type { CaseStudies } from '../data/projectContract';
 
-export interface CaseSection {
-  heading?: string;
-  body: string[];
-}
-
-export interface CaseStudyContent {
-  slug: ProjectSlug;
-  title: string;
-  tagline: string;
-  facts: string[];
-  repo?: { href: string; label: string };
-  sections: CaseSection[];
-  pull: string;
-}
-
-export const CASE_STUDIES: Record<ProjectSlug, CaseStudyContent> = {
+export const CASE_STUDIES: CaseStudies = {
   glean: {
     slug: 'glean',
     title: 'glean',
@@ -76,7 +61,7 @@ export const CASE_STUDIES: Record<ProjectSlug, CaseStudyContent> = {
       {
         heading: 'how it works',
         body: [
-          'capiro takes raw region, window, and fullscreen captures and composites them into a showcase frame in go. windows capture is wired today. png and jpeg export work; webp is not wired yet.',
+          'capiro composites captures into a showcase frame in go. windows capture is wired today. png and jpeg export work; webp is not wired yet.',
         ],
       },
     ],
@@ -96,9 +81,20 @@ export const CASE_STUDIES: Record<ProjectSlug, CaseStudyContent> = {
     repo: { href: 'https://github.com/rokuroo171/raind', label: 'github.com/rokuroo171/raind' },
     sections: [
       {
+        heading: 'the screensaver',
         body: [
           'raind is a terminal weather screensaver written in go. it has four modes: rain, thunder, snow and meteor shower.',
-          'it builds as a single static binary with no cgo, so the same file runs anywhere without a toolchain or shared libraries on the host.',
+        ],
+      },
+      {
+        heading: 'the build',
+        body: [
+          'it builds as a single static binary per target with no cgo. the host does not need a go toolchain or shared libraries.',
+        ],
+      },
+      {
+        heading: 'the release',
+        body: [
           'the repository assets hold the preview loop for each mode. the current release is v0.3.0, under the mit licence.',
         ],
       },
@@ -107,14 +103,26 @@ export const CASE_STUDIES: Record<ProjectSlug, CaseStudyContent> = {
   },
   rakka: {
     slug: 'rakka',
-    title: 'rakka.',
+    title: 'this site',
     tagline: 'a charcoal drawing that moves.',
     facts: ['vite / react / gsap / lenis / three.js', 'type: bricolage grotesque, hanken grotesk, caveat, self-hosted'],
     sections: [
       {
-        heading: 'two sides',
+        heading: 'the front',
         body: [
-          'the page has two sides: a developer side built in vite, react, gsap, lenis and three.js, and an art side that opens when the two hands touch.',
+          'the developer side opens with a charcoal room and a curled sheet. the work index leads into individual case studies, followed by a drawing and a short account of how drawing led to code.',
+        ],
+      },
+      {
+        heading: 'the other side',
+        body: [
+          'the two hands reach toward an ember at the end of the page. touching it opens the art side, where the charcoal drawing and the two studies sit together.',
+        ],
+      },
+      {
+        heading: 'the materials',
+        body: [
+          'the site uses vite, react, gsap, lenis and three.js. bricolage grotesque, hanken grotesk and caveat are self-hosted.',
         ],
       },
     ],

@@ -1,4 +1,4 @@
-/* Shared fixed header: wordmark left, work / cv / contact right. */
+/* Shared fixed header: wordmark left, work and contact right. */
 .site-header {
   position: fixed;
   top: 0;
@@ -12,7 +12,8 @@
   flex-wrap: wrap;
   min-height: var(--nav-h);
   padding: 10px var(--edge-margin) 0;
-  background: none;
+  background-color: var(--ground);
+  border-bottom: 1px solid var(--hairline);
   mix-blend-mode: normal;
   pointer-events: none;
 }
@@ -81,11 +82,14 @@
   }
 }
 
+/* Red text on charcoal is 2.69:1, so hover fills the link box red and keeps
+   the label bone: bone on red is 6.2:1. Red stays a hover/fill moment. */
 .site-header__brand:hover,
 .site-header__brand:focus-visible,
 .site-header__link:hover,
 .site-header__link:focus-visible {
-  color: var(--red);
+  background-color: var(--red);
+  color: var(--bone);
   text-decoration: underline;
   text-decoration-color: var(--bone);
   text-decoration-thickness: 1px;

@@ -13,29 +13,30 @@ const projects = [
     year: '2025',
     stack: 'go, react, wails',
     line: 'a notes app where every note is a star.',
-    href: '',
+    path: '/work/glean',
   },
   {
     name: 'capiro',
     year: '2025',
     stack: 'go, wails, react',
     line: 'a capture app with a curated showcase workflow. early w.i.p.',
-    href: '',
+    path: '/work/capiro',
   },
   {
     name: 'raind',
     year: '',
     stack: 'go, mit',
     line: 'a terminal weather screensaver written in go. four modes: rain, thunder, snow and meteor shower. one static binary, no cgo.',
-    href: 'https://github.com/rokuroo171/raind',
+    path: '/work/raind',
+    repo: 'https://github.com/rokuroo171/raind',
     label: 'github.com/rokuroo171/raind',
   },
   {
     name: 'this site',
-    year: '2026',
+    year: '',
     stack: 'vite, react, gsap, lenis, three.js',
     line: 'a charcoal drawing that moves.',
-    href: '',
+    path: '/work/this-site',
   },
 ];
 ---
@@ -47,6 +48,7 @@ const projects = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="cv for rakka, a self-taught developer who draws and builds tools." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>rakka. - cv</title>
   </head>
   <body>
@@ -64,11 +66,11 @@ const projects = [
       <section class="intro">
         <div class="intro__main">
           <h1 class="intro__mark">rakka.</h1>
-          <p class="intro__lede">self-taught developer who draws. i build tools for myself and keep the ones that hold up.</p>
+          <p class="intro__lede">self-taught developer who draws. i build tools for notes, captures and the terminal.</p>
         </div>
         <div class="intro__side">
           <p class="intro__note">i am available for work</p>
-          <p class="intro__fact">english, and based in indonesia.</p>
+          <p class="intro__fact">based in indonesia. speaks english.</p>
         </div>
       </section>
 
@@ -79,7 +81,7 @@ const projects = [
             projects.map((project) => (
               <li class="project">
                 <div class="project__head">
-                  <h3 class="project__name">{project.name}</h3>
+                  <h3 class="project__name"><a href={project.path}>{project.name}</a></h3>
                   <p class="project__meta">
                     {project.year ? <span class="project__year">{project.year}</span> : null}
                     <span class="project__stack">{project.stack}</span>
@@ -87,9 +89,9 @@ const projects = [
                 </div>
                 <div class="project__body">
                   <p class="project__line">{project.line}</p>
-                  {project.href ? (
+                  {project.repo ? (
                     <p class="project__repo">
-                      <a class="project__link" href={project.href} target="_blank" rel="noopener noreferrer">
+                      <a class="project__link" href={project.repo}>
                         {project.label}
                       </a>
                     </p>
@@ -118,7 +120,7 @@ const projects = [
         <div class="fact">
           <h2 class="fact__title">education</h2>
           <p class="fact__line">
-            self-taught, no formal degree. every project above started as something i wanted to use, and the stack is what i picked up making it work.
+            i am self-taught and have no formal job history.
           </p>
         </div>
       </section>

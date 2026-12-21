@@ -51,10 +51,11 @@ function buildMask(): number[] {
 }
 
 export const AsciiMark = forwardRef<AsciiMarkHandle>(function AsciiMark(_props, ref) {
-  const [mask, setMask] = useState<number[]>([]);
+  const [mask, setMask] = useState<number[]>(buildMask);
   const gridRef = useRef<HTMLSpanElement>(null);
   const cellsRef = useRef<HTMLSpanElement[]>([]);
   const lastCount = useRef(-1);
+  const pending = useRef<number | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -89,47 +90,48 @@ export const AsciiMark = forwardRef<AsciiMarkHandle>(function AsciiMark(_props, 
     return { list, ordered };
   }, [mask]);
 
+  const apply = (value: number) => {
+    const total = cells.ordered.length;
+    if (!total) {
+      pending.current = value;
+      return;
+    }
+    pending.current = null;
+    const count = Math.round((Math.max(0, Math.min(100, value)) / 100) * total);
+    if (count === lastCount.current) return;
+    const previous = lastCount.current;
+    lastCount.current = count;
+    if (previous < 0) {
+      for (let i = 0; i < count; i++) {
+        const cell = cells.ordered[i];
+        const node = cellsRef.current[cell.index];
+        if (node) node.textContent = cell.glyph;
+      }
+      return;
+    }
+    if (count < previous) {
+      for (let i = count; i < previous; i++) {
+        const node = cellsRef.current[cells.ordered[i].index];
+        if (node) node.textContent = '';
+      }
+    } else {
+      for (let i = previous; i < count; i++) {
+        const cell = cells.ordered[i];
+        const node = cellsRef.current[cell.index];
+        if (node) node.textContent = cell.glyph;
+      }
+    }
+  };
+
   useEffect(() => {
     lastCount.current = -1;
     const grid = gridRef.current;
     if (!grid) return;
     cellsRef.current = Array.from(grid.querySelectorAll<HTMLSpanElement>('.ascii__cell'));
+    if (pending.current !== null) apply(pending.current);
   }, [cells]);
 
-  useImperativeHandle(
-    ref,
-    () => ({
-      set(value: number) {
-        const total = cells.ordered.length;
-        if (!total) return;
-        const count = Math.round((Math.max(0, Math.min(100, value)) / 100) * total);
-        if (count === lastCount.current) return;
-        const previous = lastCount.current;
-        lastCount.current = count;
-        if (previous < 0) {
-          for (let i = 0; i < count; i++) {
-            const cell = cells.ordered[i];
-            const node = cellsRef.current[cell.index];
-            if (node) node.textContent = cell.glyph;
-          }
-          return;
-        }
-        if (count < previous) {
-          for (let i = count; i < previous; i++) {
-            const node = cellsRef.current[cells.ordered[i].index];
-            if (node) node.textContent = '';
-          }
-        } else {
-          for (let i = previous; i < count; i++) {
-            const cell = cells.ordered[i];
-            const node = cellsRef.current[cell.index];
-            if (node) node.textContent = cell.glyph;
-          }
-        }
-      },
-    }),
-    [cells],
-  );
+  useImperativeHandle(ref, () => ({ set: apply }), [cells]);
 
   return (
     <span ref={gridRef} className="ascii" aria-hidden="true" style={{ ['--ascii-cols' as string]: COLS }}>

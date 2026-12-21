@@ -110,9 +110,11 @@ export function suggestLandmark(pathname: string): Suggestion {
 
 export const CELL = 8;
 export const REVEAL_AT = 0.55;
+export const TWIN_OFFSET = 1.225;
+export const TWIN_HALF_SIZE = 0.525;
 
 export function sketchSize(width: number, height: number): number {
-  return Math.max(22, Math.min(40, Math.min(width, height) * 0.062));
+  return Math.max(24, Math.min(52, Math.min(width, height) * 0.075));
 }
 
 export interface Relief {
@@ -123,17 +125,18 @@ export interface Relief {
 
 const reliefCache = new Map<string, Relief>();
 
-export function reliefFor(id: LandmarkId, width: number, height: number): Relief {
-  const key = `${id}:${Math.round(width)}x${Math.round(height)}`;
+export function reliefFor(id: LandmarkId, width: number, height: number, tool: 'charcoal' | 'stylus' = 'charcoal'): Relief {
+  const key = `${id}:${Math.round(width)}x${Math.round(height)}:${tool}`;
   const cached = reliefCache.get(key);
   if (cached) return cached;
 
   const landmark = landmarkById(id);
   const cols = Math.ceil(width / CELL);
   const rows = Math.ceil(height / CELL);
-  const cx = landmark.x * width;
+  const size = sketchSize(width, height);
+  const cx = landmark.x * width + (tool === 'stylus' ? size * TWIN_OFFSET : 0);
   const cy = landmark.y * height;
-  const radius = sketchSize(width, height) * 1.05;
+  const radius = tool === 'stylus' ? size * TWIN_HALF_SIZE : size * 1.05;
   const cells = new Set<number>();
 
   const minCol = Math.max(0, Math.floor((cx - radius) / CELL));
@@ -145,7 +148,7 @@ export function reliefFor(id: LandmarkId, width: number, height: number): Relief
     for (let col = minCol; col <= maxCol; col++) {
       const dx = (col + 0.5) * CELL - cx;
       const dy = (row + 0.5) * CELL - cy;
-      if (dx * dx + dy * dy <= radius * radius) cells.add(row * cols + col);
+      if (tool === 'stylus' || dx * dx + dy * dy <= radius * radius) cells.add(row * cols + col);
     }
   }
 
@@ -179,15 +182,6 @@ export function rubCells(
     }
   }
   return added;
-}
-
-export function unfoundLandmarks(
-  progress: Record<string, { charcoal: number; stylus: number }>
-): Landmark[] {
-  return LANDMARKS.filter((landmark) => {
-    const state = progress[landmark.id];
-    return !state || state.charcoal < REVEAL_AT || state.stylus < REVEAL_AT;
-  });
 }
 
 export function isLandmarkComplete(state?: { charcoal: number; stylus: number }): boolean {

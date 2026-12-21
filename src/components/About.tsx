@@ -3,10 +3,11 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { TAGLINE, type TaglineWord } from '../lib/taglinePaths';
 import { prefersReducedMotion } from '../lib/motion';
+import '../styles/about.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const LINE_RATIO = 1.02;
+const LINE_RATIO = 1.08;
 
 interface PlacedWord {
   word: TaglineWord;
@@ -49,6 +50,35 @@ function buildLayout(width: number, fontSize: number): TaglineLayout {
     lines.push({ baseline: firstBaseline + lines.length * lineHeight, words });
   }
 
+  if (lines.length === 2) {
+    let bestSplit = 0;
+    let bestDifference = Infinity;
+    for (let split = 1; split < TAGLINE.words.length; split++) {
+      const measure = (from: number, to: number) =>
+        TAGLINE.words.slice(from, to).reduce((sum, word) => sum + word.width * fontSize, 0) +
+        Math.max(0, to - from - 1) * gap;
+      const first = measure(0, split);
+      const second = measure(split, TAGLINE.words.length);
+      if (first <= width && second <= width && Math.abs(first - second) < bestDifference) {
+        bestSplit = split;
+        bestDifference = Math.abs(first - second);
+      }
+    }
+    if (bestSplit) {
+      const place = (from: number, to: number, baseline: number): Line => {
+        let x = 0;
+        const placed = TAGLINE.words.slice(from, to).map((word) => {
+          const item = { word, x };
+          x += word.width * fontSize + gap;
+          return item;
+        });
+        return { baseline, words: placed };
+      };
+      lines[0] = place(0, bestSplit, firstBaseline);
+      lines[1] = place(bestSplit, TAGLINE.words.length, firstBaseline + lineHeight);
+    }
+  }
+
   return {
     width,
     height: firstBaseline + (lines.length - 1) * lineHeight + fontSize * 0.3,
@@ -62,6 +92,15 @@ export function About() {
   const svgRef = useRef<SVGSVGElement>(null);
   const lastMeasure = useRef<{ width: number; fontSize: number } | null>(null);
   const [layout, setLayout] = useState<TaglineLayout | null>(null);
+  const [reduced, setReduced] = useState(prefersReducedMotion);
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduced(prefersReducedMotion());
+    media.addEventListener('change', update);
+    update();
+    return () => media.removeEventListener('change', update);
+  }, []);
 
   useLayoutEffect(() => {
     const el = wrapRef.current;
@@ -83,24 +122,20 @@ export function About() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = svgRef.current;
     if (!root || !layout) return;
 
     const paths = Array.from(root.querySelectorAll<SVGPathElement>('[data-ink]'));
     if (paths.length === 0) return;
 
-    const reduced = prefersReducedMotion();
     const lengths = paths.map((path) => path.getTotalLength());
 
-    if (reduced) {
-      paths.forEach((path) => {
-        gsap.set(path, { strokeDasharray: 'none', strokeDashoffset: 0, fillOpacity: 1, strokeOpacity: 0 });
-      });
-      return;
-    }
-
     const ctx = gsap.context(() => {
+      if (reduced) {
+        gsap.set(paths, { strokeDasharray: 'none', strokeDashoffset: 0, fillOpacity: 1, strokeOpacity: 0 });
+        return;
+      }
       paths.forEach((path, i) => {
         gsap.set(path, {
           strokeDasharray: lengths[i],
@@ -113,28 +148,30 @@ export function About() {
       const timeline = gsap.timeline({
         scrollTrigger: {
           trigger: wrapRef.current,
-          start: 'top 84%',
-          end: 'bottom 58%',
-          scrub: 0.7,
+          start: 'top 78%',
+          end: 'bottom 42%',
+          scrub: 0.35,
         },
       });
 
+      const totalLength = lengths.reduce((sum, length) => sum + length, 0) || 1;
+      let at = 0;
       paths.forEach((path, i) => {
-        const at = i * 0.16;
-        timeline.to(path, { strokeDashoffset: 0, duration: 0.8, ease: 'none' }, at);
-        timeline.to(path, { fillOpacity: 1, duration: 0.5, ease: 'none' }, at + 0.48);
-        timeline.to(path, { strokeOpacity: 0, duration: 0.3, ease: 'none' }, at + 0.98);
+        const duration = Math.max(0.035, lengths[i] / totalLength * 2);
+        timeline.to(path, { strokeDashoffset: 0, duration, ease: 'none' }, at);
+        timeline.set(path, { fillOpacity: 1, strokeOpacity: 0 }, at + duration);
+        at += duration * 0.9;
       });
     }, root);
 
     ScrollTrigger.refresh();
     return () => ctx.revert();
-  }, [layout]);
+  }, [layout, reduced]);
 
   return (
     <section id="about" className="about" aria-label="about">
       <div className="about__inner">
-        <p className="sr-only">{TAGLINE.text}</p>
+        <h2 className="sr-only">{TAGLINE.text}</h2>
         <div ref={wrapRef} className="about__drawn">
           {layout ? (
             <svg
@@ -157,12 +194,12 @@ export function About() {
                         d={glyph.d}
                         data-ink
                         fill="currentColor"
-                        fillOpacity={0}
+                        fillOpacity={1}
                         stroke="currentColor"
-                        strokeWidth={2}
+                        strokeWidth={3 / layout.fontSize}
+                        strokeOpacity={0}
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        vectorEffect="non-scaling-stroke"
                         transform={`translate(${left} ${line.baseline}) scale(${layout.fontSize})`}
                       />
                     );
@@ -173,9 +210,9 @@ export function About() {
           ) : null}
         </div>
         <p className="about__copy">
-          i draw first and code second, though the order keeps changing. most of what i build starts as
-          something i want to use myself: a notebook that feels like a night sky, a capture tool that
-          skips the editor. the charcoal stays on the desk while i work.
+          i build tools for collecting ideas and presenting work. with glean, notes take the shape of
+          a night sky. capiro brings captures together in a curated showcase. drawing remains part
+          of how i work through an idea.
         </p>
       </div>
     </section>

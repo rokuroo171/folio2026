@@ -1,12 +1,5 @@
-export type ProjectSlug = 'glean' | 'capiro' | 'raind' | 'rakka';
-
-export interface ProjectSummary {
-  slug: ProjectSlug;
-  name: string;
-  tagline: string;
-  stack: string;
-  year: string | null;
-}
+import type { ProjectSummary } from './projectContract';
+export type { ProjectSlug } from './projectContract';
 
 export const PROJECTS: ProjectSummary[] = [
   {
@@ -32,13 +25,9 @@ export const PROJECTS: ProjectSummary[] = [
   },
   {
     slug: 'rakka',
-    name: 'rakka',
+    name: 'this site',
     tagline: 'a charcoal drawing that moves.',
     stack: 'vite / react / gsap / lenis / three.js',
     year: null,
   },
 ];
-
-export const PROJECT_BY_SLUG = Object.fromEntries(
-  PROJECTS.map((project) => [project.slug, project]),
-) as Record<ProjectSlug, ProjectSummary>;

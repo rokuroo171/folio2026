@@ -170,7 +170,8 @@ function twinMask(id: LandmarkId, cells: number): boolean[] {
 
   const art = landmarkArt(id);
   if (art) {
-    ctx.drawImage(art, 0, 0, cells, cells);
+    const height = cells * art.height / art.width;
+    ctx.drawImage(art, 0, (cells - height) / 2, cells, height);
   } else {
     ctx.strokeStyle = '#ffffff';
     ctx.fillStyle = '#ffffff';
@@ -180,7 +181,12 @@ function twinMask(id: LandmarkId, cells: number): boolean[] {
     drawLandmarkSketch(ctx, id, cells / 2, cells / 2, cells * 0.44);
   }
   const data = ctx.getImageData(0, 0, cells, cells).data;
-  for (let i = 0; i < mask.length; i++) mask[i] = data[i * 4 + 3] > 40;
+  for (let i = 0; i < mask.length; i++) {
+    const offset = i * 4;
+    // The supplied sketches have opaque dark paper behind the light marks.
+    const light = (data[offset] + data[offset + 1] + data[offset + 2]) / 3;
+    mask[i] = data[offset + 3] > 40 && light > 29;
+  }
   twinMaskCache.set(key, mask);
   return mask;
 }
@@ -193,7 +199,7 @@ function drawTwin(
   side: number,
   stylusProgress: number
 ) {
-  const cells = 11;
+  const cells = 19;
   const cell = side / cells;
   const mask = twinMask(id, cells);
   const filled = Math.round(mask.filter(Boolean).length * Math.min(1, stylusProgress / REVEAL_AT));
@@ -233,6 +239,8 @@ function drawSketch(
     const h = w * ratio;
     ctx.save();
     ctx.globalAlpha = alpha;
+    // The supplied paper is darker than the atlas, so lighten preserves only its marks.
+    ctx.globalCompositeOperation = 'lighten';
     ctx.drawImage(art, x - w / 2, y - h / 2, w, h);
     ctx.restore();
     return;
@@ -385,7 +393,7 @@ export function paintCover(ctx: CanvasRenderingContext2D, width: number, height:
 }
 
 export function paintNumerals(ctx: CanvasRenderingContext2D, width: number, height: number): void {
-  const numeralHeight = Math.min(width, height) * 0.2;
+  const numeralHeight = Math.min(width, height) * 0.235;
   const gap = numeralHeight * 1.27;
   const centerX = width * 0.5;
   const y = height * 0.33;

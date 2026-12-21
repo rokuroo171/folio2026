@@ -6,13 +6,14 @@ import { ClosingHand } from '../components/ClosingHand';
 
 interface HomeProps {
   heroTitleRef: RefObject<HTMLHeadingElement | null>;
+  awaitHandoff: boolean;
 }
 
-export function Home({ heroTitleRef }: HomeProps) {
+export function Home({ heroTitleRef, awaitHandoff }: HomeProps) {
   return (
     <>
       <main className="home">
-        <Hero heroTitleRef={heroTitleRef} />
+        <Hero heroTitleRef={heroTitleRef} awaitHandoff={awaitHandoff} />
         <Work />
         <About />
       </main>
