@@ -1,60 +1,64 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { prefersReducedMotion } from '../lib/motion';
+import { warmHome } from '../lib/preload';
 import { AsciiMark, type AsciiMarkHandle } from './loader/AsciiMark';
 import { Odometer, type OdometerHandle } from './loader/Odometer';
-import { brushStroke } from './loader/brush';
-import {
-  HERO_STILL_EVENT,
-  signalReveal,
-  stillIsPainted,
-} from './hero/state';
+import { HERO_STILL_EVENT, signalHeroEnter, stillIsPainted } from './hero/state';
 
 interface LoaderProps {
   onComplete: () => void;
 }
 
-const MIN_DISPLAY = 500;
-const MAX_WAIT = 500;
-const SWEEP_DURATION = 0.9;
-const HANDOFF_TIMEOUT = SWEEP_DURATION * 1000 + 120;
-const WORD_REVEAL_LEAD = 0.08;
+const LETTERS = ['r', 'a', 'k', 'k', 'a', '.'];
+const MIN_DISPLAY = 620;
+// A safety cap only: the loader normally leaves when everything is ready.
+const MAX_WAIT = 5000;
 const READY_PAINT_FRAMES = 2;
-const STAGES = 4;
+const STAGES = 5;
+const TIMING = {
+  scatter: 0,
+  scatterDuration: 0.26,
+  scatterStagger: 0.2,
+  markOut: 0.12,
+  meterOut: 0.06,
+  wordIn: 0.34,
+  letterDuration: 0.5,
+  letterStagger: 0.03,
+  flightStart: 1.0,
+  flightDuration: 0.64,
+  crossfade: 0.1,
+} as const;
+const FLIGHT_END = TIMING.flightStart + TIMING.flightDuration;
+const LANDING_AT = FLIGHT_END - TIMING.crossfade;
+const HANDOFF_TIMEOUT = (FLIGHT_END + 0.14) * 1000;
 
 export function Loader({ onComplete }: LoaderProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
-  const groundRef = useRef<HTMLSpanElement>(null);
   const markRef = useRef<HTMLSpanElement>(null);
-  const odometerWrapRef = useRef<HTMLSpanElement>(null);
-  const strokeRef = useRef<HTMLSpanElement>(null);
+  const meterRef = useRef<HTMLSpanElement>(null);
+  const wordmarkRef = useRef<HTMLSpanElement>(null);
   const wordRef = useRef<HTMLSpanElement>(null);
-  const baselineRef = useRef<HTMLSpanElement>(null);
   const asciiRef = useRef<AsciiMarkHandle>(null);
   const odometerRef = useRef<OdometerHandle>(null);
   const completeRef = useRef(onComplete);
   completeRef.current = onComplete;
   const [reduced] = useState(() => prefersReducedMotion());
-  const strokeImage = useRef<string | null>(null);
 
   // Reduced motion skips the loader entirely.
   useEffect(() => {
     if (!reduced) return;
+    document.documentElement.removeAttribute('data-boot');
     completeRef.current();
   }, [reduced]);
 
   useEffect(() => {
     if (reduced) return;
-    const overlay = overlayRef.current;
     const mark = markRef.current;
-    const odo = odometerWrapRef.current;
-    const stroke = strokeRef.current;
+    const meter = meterRef.current;
+    const wordmark = wordmarkRef.current;
     const word = wordRef.current;
-    const ground = groundRef.current;
-    if (!overlay || !mark || !odo || !stroke || !word || !ground) return;
-
-    if (!strokeImage.current) strokeImage.current = brushStroke();
-    stroke.style.backgroundImage = `url(${strokeImage.current})`;
+    if (!mark || !meter || !wordmark || !word) return;
 
     let killed = false;
     let raf = 0;
@@ -63,21 +67,33 @@ export function Loader({ onComplete }: LoaderProps) {
     let timeline: gsap.core.Timeline | null = null;
     let flightDeadline = 0;
     let handoffFrame = 0;
-    const finishOnResize = () => { timeline?.progress(1); };
     let last = performance.now();
     let settledAt = 0;
     const started = performance.now();
     let display = 0;
     let target = 0;
     const done = new Set<string>();
+    let heroWord: HTMLElement | null = null;
+
+    const restoreHeroWord = () => {
+      if (!heroWord) return;
+      gsap.killTweensOf(heroWord);
+      heroWord.style.opacity = '';
+      heroWord = null;
+    };
+
+    const finishOnResize = () => {
+      timeline?.progress(1);
+    };
+
     const reveal = () => {
       if (killed || finished) return;
       finished = true;
       window.clearTimeout(flightDeadline);
       window.removeEventListener('resize', finishOnResize);
       window.removeEventListener('orientationchange', finishOnResize);
-      window.dispatchEvent(new Event('hero:handoff'));
-      signalReveal();
+      restoreHeroWord();
+      document.documentElement.removeAttribute('data-boot');
       let paintedFrames = 0;
       const completeAfterPaint = () => {
         if (killed) return;
@@ -90,6 +106,93 @@ export function Loader({ onComplete }: LoaderProps) {
       };
       handoffFrame = requestAnimationFrame(completeAfterPaint);
     };
+
+    const handOff = () => {
+      if (killed || handed) return;
+      handed = true;
+      window.clearTimeout(watchdog);
+      cancelAnimationFrame(raf);
+      odometerRef.current?.set(100);
+      asciiRef.current?.set(100);
+      display = 100;
+
+      const source = word.getBoundingClientRect();
+      heroWord = document.querySelector<HTMLElement>('[data-hero-wordmark]');
+      const destination = heroWord?.getBoundingClientRect();
+      const canLand = Boolean(destination && destination.width > 0 && source.width > 0);
+      if (heroWord) heroWord.style.opacity = '0';
+
+      timeline = gsap.timeline({ onComplete: reveal });
+      window.addEventListener('resize', finishOnResize);
+      window.addEventListener('orientationchange', finishOnResize);
+
+      const glyphs = Array.from(mark.querySelectorAll<HTMLElement>('.ascii__cell')).filter(
+        (cell) => cell.textContent,
+      );
+      if (glyphs.length) {
+        timeline.to(
+          glyphs,
+          {
+            opacity: 0,
+            scale: 0.35,
+            x: () => (Math.random() - 0.5) * 44,
+            y: () => -10 - Math.random() * 44,
+            rotation: () => (Math.random() - 0.5) * 36,
+            duration: TIMING.scatterDuration,
+            ease: 'power2.in',
+            stagger: { amount: TIMING.scatterStagger, from: 'center' },
+          },
+          TIMING.scatter,
+        );
+      }
+      timeline.to(mark, { opacity: 0, duration: 0.22, ease: 'none' }, TIMING.markOut);
+      timeline.to(meter, { opacity: 0, y: 20, duration: 0.32, ease: 'power2.in' }, TIMING.meterOut);
+
+      const letters = Array.from(word.querySelectorAll<HTMLElement>('.loader__wordmark-letter'));
+      timeline.fromTo(
+        letters,
+        { yPercent: 112, opacity: 1 },
+        {
+          yPercent: 0,
+          duration: TIMING.letterDuration,
+          ease: 'power4.out',
+          stagger: TIMING.letterStagger,
+        },
+        TIMING.wordIn,
+      );
+
+      // The hero stays covered while the wordmark travels, then enters as the
+      // wordmark lands.
+      timeline.call(signalHeroEnter, [], LANDING_AT);
+
+      if (canLand && heroWord && destination) {
+        const scale = destination.width / source.width;
+        const dx = destination.left + destination.width / 2 - (source.left + source.width / 2);
+        const dy = destination.top + destination.height / 2 - (source.top + source.height / 2);
+        gsap.set(word, { transformOrigin: '50% 50%' });
+        timeline.to(
+          word,
+          { x: dx, scale, duration: TIMING.flightDuration, ease: 'power2.inOut' },
+          TIMING.flightStart,
+        );
+        timeline.to(
+          word,
+          { y: dy, duration: TIMING.flightDuration, ease: 'power4.inOut' },
+          TIMING.flightStart,
+        );
+        timeline.to(
+          heroWord,
+          { opacity: 1, duration: TIMING.crossfade, ease: 'none' },
+          LANDING_AT,
+        );
+        timeline.to(word, { opacity: 0, duration: TIMING.crossfade, ease: 'none' }, LANDING_AT);
+      } else {
+        timeline.to(wordmark, { opacity: 0, duration: 0.3, ease: 'power2.in' }, TIMING.flightStart + 0.2);
+      }
+
+      flightDeadline = window.setTimeout(() => timeline?.progress(1), HANDOFF_TIMEOUT);
+    };
+
     const finishOnInput = () => {
       if (killed || handed || finished) return;
       handOff();
@@ -112,69 +215,6 @@ export function Loader({ onComplete }: LoaderProps) {
       target = Math.max(target, (done.size / STAGES) * 100);
     };
 
-    const handOff = () => {
-      if (killed || handed) return;
-      handed = true;
-      window.clearTimeout(watchdog);
-      cancelAnimationFrame(raf);
-      odometerRef.current?.set(100);
-      asciiRef.current?.set(100);
-      display = 100;
-
-      const source = word.getBoundingClientRect();
-      const destination = document.querySelector<HTMLElement>('[data-hero-wordmark]')?.getBoundingClientRect();
-      const style = window.getComputedStyle(word);
-      const ctx = document.createElement('canvas').getContext('2d');
-      let inkWidth = source.width;
-      let inkOffsetX = 0;
-      let inkOffsetY = 0;
-      if (ctx && baselineRef.current) {
-        ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-        const metrics = ctx.measureText('rakka.');
-        inkWidth = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight || source.width;
-        inkOffsetX = source.left + (metrics.actualBoundingBoxRight - metrics.actualBoundingBoxLeft) / 2 - (source.left + source.width / 2);
-        inkOffsetY = baselineRef.current.getBoundingClientRect().top + (metrics.actualBoundingBoxDescent - metrics.actualBoundingBoxAscent) / 2 - (source.top + source.height / 2);
-      }
-      const scale = destination && inkWidth > 0 ? destination.width / inkWidth : 1;
-      const landing = destination && destination.width > 0 && inkWidth > 0
-        ? {
-            x: destination.left + destination.width / 2 - (source.left + source.width / 2) - inkOffsetX * scale,
-            y: destination.top + destination.height / 2 - (source.top + source.height / 2) - inkOffsetY * scale,
-            scale,
-          }
-        : null;
-
-      timeline = gsap.timeline({
-        onComplete: reveal,
-      });
-      window.addEventListener('resize', finishOnResize);
-      window.addEventListener('orientationchange', finishOnResize);
-      timeline.to(
-        [mark, odo],
-        { clipPath: 'inset(0 0 0 100%)', duration: SWEEP_DURATION, ease: 'power2.inOut' },
-        0,
-      );
-      timeline.fromTo(
-        stroke,
-        { xPercent: -128 },
-        { xPercent: 128, duration: SWEEP_DURATION, ease: 'power2.inOut' },
-        0,
-      );
-      if (landing) {
-        timeline.fromTo(
-          word,
-          { clipPath: 'inset(0 100% 0 0)' },
-          { clipPath: 'inset(0)', duration: SWEEP_DURATION - WORD_REVEAL_LEAD, ease: 'power2.inOut' },
-          WORD_REVEAL_LEAD,
-        );
-        timeline.to(word, { ...landing, duration: SWEEP_DURATION - WORD_REVEAL_LEAD, ease: 'power2.inOut' }, WORD_REVEAL_LEAD);
-        timeline.to(ground, { clipPath: 'inset(0 0 0 100%)', duration: SWEEP_DURATION, ease: 'power2.inOut' }, 0);
-      } else {
-        timeline.to(ground, { clipPath: 'inset(0 0 0 100%)', duration: SWEEP_DURATION, ease: 'power2.inOut' }, 0);
-      }
-      flightDeadline = window.setTimeout(() => timeline?.progress(1), HANDOFF_TIMEOUT);
-    };
-
     const tick = (now: number) => {
       if (killed) return;
       const dt = Math.min(0.25, (now - last) / 1000);
@@ -189,7 +229,7 @@ export function Loader({ onComplete }: LoaderProps) {
 
       if (target >= 100 && display > 99.25) {
         if (!settledAt) settledAt = now;
-        else if (now - settledAt > 150 && now - started > MIN_DISPLAY) {
+        else if (now - settledAt > 140 && now - started > MIN_DISPLAY) {
           handOff();
           return;
         }
@@ -203,9 +243,12 @@ export function Loader({ onComplete }: LoaderProps) {
     document.fonts.load('700 1em "Bricolage Grotesque Variable"')
       .then(() => bump('fonts'))
       .catch(() => bump('fonts'));
-    import('./HeroScene')
-      .then(() => bump('scene'))
-      .catch(() => bump('scene'));
+    document.fonts.load('italic 500 1em "Bodoni Moda"')
+      .then(() => bump('serif'))
+      .catch(() => bump('serif'));
+    // Only the home page has heavy things to prepare.
+    if (window.location.pathname === '/') void warmHome().then(() => bump('home'));
+    else bump('home');
     const onStill = () => bump('still');
     if (stillIsPainted()) bump('still');
     else window.addEventListener(HERO_STILL_EVENT, onStill, { once: true });
@@ -220,6 +263,10 @@ export function Loader({ onComplete }: LoaderProps) {
       cancelAnimationFrame(raf);
       cancelAnimationFrame(handoffFrame);
       timeline?.kill();
+      restoreHeroWord();
+      // StrictMode remounts effects in development; only a finished pass may
+      // release the boot cover here.
+      if (finished) document.documentElement.removeAttribute('data-boot');
       window.removeEventListener('resize', finishOnResize);
       window.removeEventListener('orientationchange', finishOnResize);
       window.removeEventListener('pointerdown', finishOnInput, true);
@@ -227,22 +274,27 @@ export function Loader({ onComplete }: LoaderProps) {
       window.removeEventListener('touchstart', finishOnInput);
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener(HERO_STILL_EVENT, onStill);
+      overlayRef.current = null;
     };
   }, [reduced]);
 
   if (reduced) return null;
 
   return (
-    <div ref={overlayRef} className="loader" aria-hidden="true" style={{ backgroundColor: 'transparent', pointerEvents: 'none' }}>
-      <span ref={groundRef} style={{ position: 'absolute', inset: 0, backgroundColor: 'var(--ground)', clipPath: 'inset(0)' }} />
-      <span ref={markRef} className="loader__mark" style={{ clipPath: 'inset(0)' }}>
+    <div ref={overlayRef} className="loader" aria-hidden="true">
+      <span ref={markRef} className="loader__mark">
         <AsciiMark ref={asciiRef} />
       </span>
-      <span className="loader__wordmark" style={{ clipPath: 'none', pointerEvents: 'none' }}>
-        <span ref={wordRef} style={{ display: 'inline-block', transformOrigin: 'center', clipPath: 'inset(0 100% 0 0)', letterSpacing: 0 }}>rakka.<span ref={baselineRef} style={{ display: 'inline-block', width: 0, height: 0, verticalAlign: 'baseline' }} /></span>
+      <span ref={wordmarkRef} className="loader__wordmark">
+        <span ref={wordRef} className="loader__wordmark-word">
+          {LETTERS.map((letter, index) => (
+            <span key={`${letter}-${index}`} className="loader__wordmark-slot">
+              <span className="loader__wordmark-letter">{letter}</span>
+            </span>
+          ))}
+        </span>
       </span>
-      <span ref={strokeRef} className="loader__stroke" />
-      <span ref={odometerWrapRef} className="loader__meter">
+      <span ref={meterRef} className="loader__meter">
         <Odometer ref={odometerRef} />
       </span>
     </div>

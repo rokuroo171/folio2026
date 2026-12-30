@@ -11,9 +11,10 @@ import {
   HAND_TIP,
   loadHandPaths,
 } from './closing/art';
-import { Cutscene, type CutsceneRest } from './closing/Cutscene';
+import { Cutscene, type HandPose, type TouchRest } from './closing/Cutscene';
 import { Ember } from './closing/Ember';
-import { warmBurst } from './closing/burst';
+import { holdScroll } from '../lib/scroll';
+import { warmHome } from '../lib/preload';
 import { ArtStudio } from './ArtStudio';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -42,9 +43,9 @@ export function ClosingHand() {
   const godRef = useRef<HTMLDivElement>(null);
   const emberRef = useRef<HTMLSpanElement>(null);
   const studioRef = useRef<HTMLElement>(null);
-  const triggerRef = useRef<ScrollTrigger | null>(null);
+  const releaseRef = useRef<(() => void) | null>(null);
   const [handPaths, setHandPaths] = useState<string[] | null>(null);
-  const [cutPose, setCutPose] = useState<CutsceneRest | null>(null);
+  const [cutPose, setCutPose] = useState<TouchRest | null>(null);
   const [cutting, setCutting] = useState(false);
   const [opened, setOpened] = useState(false);
   const reduced = useRef(prefersReducedMotion()).current;
@@ -62,21 +63,10 @@ export function ClosingHand() {
     };
   }, []);
 
+  // Normally done already, under the loader.
   useEffect(() => {
-    const wrap = wrapRef.current;
-    if (!wrap || reduced) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          warmBurst();
-          io.disconnect();
-        }
-      },
-      { rootMargin: '600px' },
-    );
-    io.observe(wrap);
-    return () => io.disconnect();
-  }, [reduced]);
+    void warmHome();
+  }, []);
 
   const pose = useCallback((p: number) => {
     const adam = adamRef.current;
@@ -118,8 +108,16 @@ export function ClosingHand() {
       onUpdate: (self) => pose(self.progress),
       onRefresh: (self) => pose(self.progress),
     });
-    triggerRef.current = trigger;
     pose(trigger.progress);
+    // The notch: arriving from above, the page settles on the composed hands.
+    // Long jumps (the contact link) pass straight through.
+    const notch = ScrollTrigger.create({
+      trigger: wrap,
+      start: 'top top',
+      onEnter: (self) => {
+        if (self.scroll() - self.start < window.innerHeight * 0.5) holdScroll(self.start);
+      },
+    });
     // The home sections can change height after fonts and images load.
     // Refresh this trigger when their layout shifts the closing section.
     let frame = 0;
@@ -133,35 +131,46 @@ export function ClosingHand() {
     const preceding = wrap.previousElementSibling;
     if (preceding) layout.observe(preceding);
     void document.fonts.ready.then(refresh);
-    return () => {
+    // Both triggers must go when the closing section does. A notch left behind
+    // measures a removed element and pins the studio wherever it lands.
+    const release = () => {
       active = false;
       layout.disconnect();
       cancelAnimationFrame(frame);
       trigger.kill();
-      triggerRef.current = null;
+      notch.kill();
+      releaseRef.current = null;
     };
+    releaseRef.current = release;
+    return release;
   }, [pose, reduced]);
 
   const start = useCallback(() => {
     if (cutting || opened) return;
-    triggerRef.current?.kill();
-    triggerRef.current = null;
+    releaseRef.current?.();
     const stage = stageRef.current;
-    if (stage && !reduced) gsap.set(stage, { visibility: 'hidden' });
-    if (reduced || (handPaths !== null && handPaths.length === 0)) {
+    const ember = emberRef.current;
+    const adam = adamRef.current;
+    const god = godRef.current;
+    if (reduced || !stage || !ember || !adam || !god || (handPaths !== null && handPaths.length === 0)) {
       setOpened(true);
       return;
     }
-    const fallbackGap = meetGap(window.innerWidth);
-    const readPose = (el: HTMLDivElement | null, fallbackX: number) => (el ? {
+    // Read the resting stage before it hides, so the first cutscene frame lands
+    // exactly on the hands already on screen.
+    const emberBox = ember.getBoundingClientRect();
+    const readPose = (el: HTMLDivElement): HandPose => ({
       x: Number(gsap.getProperty(el, 'x')) || 0,
       y: Number(gsap.getProperty(el, 'y')) || 0,
       rotation: Number(gsap.getProperty(el, 'rotation')) || 0,
-    } : { x: fallbackX, y: 0, rotation: 0 });
-    setCutPose({
-      charcoal: readPose(adamRef.current, -fallbackGap / 2),
-      ascii: readPose(godRef.current, fallbackGap / 2),
+      width: el.offsetWidth,
     });
+    setCutPose({
+      meet: { x: emberBox.left + emberBox.width / 2, y: emberBox.top + emberBox.height / 2 },
+      charcoal: readPose(adam),
+      ascii: readPose(god),
+    });
+    gsap.set(stage, { visibility: 'hidden' });
     setCutting(true);
   }, [cutting, opened, reduced, handPaths]);
 
@@ -179,18 +188,24 @@ export function ClosingHand() {
     window.dispatchEvent(new Event('scroll'));
   }, [opened, cutting]);
 
+  // The ember that had focus is gone, so hand it to the studio once it opens.
+  useEffect(() => {
+    if (opened) studioRef.current?.focus({ preventScroll: true });
+  }, [opened]);
+
   if (opened || cutting) {
     return (
       <>
         <section
           ref={studioRef}
-          id="contact"
+          id="studio"
+          tabIndex={-1}
           className="closing--studio"
-          aria-labelledby="closing-heading"
+          aria-labelledby="studio-heading"
           inert={!opened || undefined}
         >
-          <h2 id="closing-heading" className="sr-only">
-            contact
+          <h2 id="studio-heading" className="sr-only">
+            studio
           </h2>
           <ArtStudio mode={opened ? undefined : 'peek'} />
         </section>
@@ -201,9 +216,9 @@ export function ClosingHand() {
 
   return (
     <>
-      <section id="contact" ref={wrapRef} className="closing" aria-labelledby="closing-heading">
+      <section id="closing" ref={wrapRef} className="closing" aria-labelledby="closing-heading">
         <h2 id="closing-heading" className="sr-only">
-          contact
+          closing hands
         </h2>
         <div ref={stageRef} className="closing__stage">
           <div ref={adamRef} className="closing__hand-wrap closing__hand-wrap--adam">

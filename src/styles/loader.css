@@ -1,18 +1,18 @@
-/* Site loader: live ASCII mark, rolling odometer, one brush sweep. */
+/* Site loader: live ASCII mark, rolling odometer, then the code resolves into
+   the typeset wordmark and lands on the hero mark. The ground is the live hero. */
 .loader {
   position: fixed;
   inset: 0;
   z-index: 9000;
-  display: grid;
-  place-items: center;
-  background-color: var(--ground);
-  color: var(--bone);
   overflow: hidden;
+  color: var(--ink);
+  pointer-events: none;
 }
 
 .loader__mark {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: grid;
   place-items: center;
 }
@@ -24,7 +24,7 @@
   font-size: clamp(4px, 0.55vw, 7px);
   line-height: 1;
   font-weight: 700;
-  color: var(--bone);
+  color: var(--ink);
   opacity: 0.86;
   user-select: none;
 }
@@ -41,6 +41,7 @@
 .loader__wordmark {
   position: absolute;
   inset: 0;
+  z-index: 3;
   display: grid;
   place-items: center;
   font-family: var(--font-display);
@@ -49,30 +50,30 @@
   line-height: 1;
   letter-spacing: -0.02em;
   white-space: nowrap;
-  clip-path: inset(0 100% 0 0);
-  will-change: clip-path;
 }
 
-.loader__stroke {
-  position: absolute;
-  left: -32vw;
-  top: calc(50% - 27vh);
-  width: 164vw;
-  height: 54vh;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%;
-  opacity: 0.95;
-  pointer-events: none;
+.loader__wordmark-word {
+  display: inline-flex;
+  line-height: 1;
+  will-change: transform;
+}
+
+.loader__wordmark-slot {
+  display: inline-block;
+  overflow: hidden;
+}
+
+.loader__wordmark-letter {
+  display: inline-block;
+  opacity: 0;
   will-change: transform;
 }
 
 .loader__meter {
-  position: fixed;
+  position: absolute;
   bottom: 2rem;
   right: 2.5rem;
-  z-index: 2;
-  clip-path: inset(0 -1em 0 0);
+  z-index: 4;
 }
 
 .odometer {
@@ -84,7 +85,7 @@
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--bone);
+  color: var(--ink);
   letter-spacing: 0;
 }
 
@@ -131,7 +132,7 @@
   font-family: var(--font-body);
   font-size: 0.3em;
   font-weight: 500;
-  color: var(--smoke);
+  color: var(--ink-soft);
   opacity: 0.72;
 }
 
@@ -141,8 +142,7 @@
     right: 1.35rem;
   }
 
-  .loader__stroke {
-    top: calc(50% - 22vh);
-    height: 44vh;
+  .loader__wordmark {
+    font-size: clamp(3rem, 15vw, 4.2rem);
   }
 }

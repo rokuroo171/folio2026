@@ -1,8 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { Header } from './components/Header';
 import { Loader } from './components/Loader';
 import { Footer } from './components/Footer';
+import { Cursor } from './components/Cursor';
 import { CaseStudy } from './pages/CaseStudy';
 import { Home } from './pages/Home';
 import { Gallery } from './components/ArtStudio';
@@ -18,14 +20,14 @@ export function App() {
 const SITE_URL = 'https://rakka.works';
 const ROUTE_META: Record<string, { title: string; description: string }> = {
   '/': {
-    title: 'rakka. - charcoal drawing that moves',
-    description: 'rakka. is a charcoal drawing that moves. software and drawings on two sides of one sheet.',
+    title: 'rakka. - self-taught developer who draws',
+    description: 'self-taught developer who draws. software projects and charcoal drawings.',
   },
   '/work/glean': { title: 'glean | rakka.', description: 'a notes app where every note is a star.' },
   '/work/capiro': { title: 'capiro | rakka.', description: 'a capture app with a curated showcase workflow.' },
   '/work/raind': { title: 'raind | rakka.', description: 'a terminal weather screensaver written in go.' },
-  '/work/this-site': { title: 'rakka. | site', description: 'a charcoal drawing that moves.' },
-  '/gallery': { title: 'studio | rakka.', description: 'drawings and hand studies by rakka.' },
+  '/work/this-site': { title: 'rakka. | site', description: 'editorial portfolio front, charcoal drawing studio back.' },
+  '/gallery': { title: 'studio | rakka.', description: 'charcoal drawing studio by rakka.' },
 };
 
 function updatePageMeta(pathname: string) {
@@ -57,13 +59,11 @@ function RoutePresentation() {
     updatePageMeta(pathname);
   }, [pathname]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const changed = previous.current !== pathname;
     previous.current = pathname;
     if (!changed && !hash) return;
 
-    let observer: MutationObserver | undefined;
-    let frame = 0;
     const present = () => {
       const target = hash ? document.getElementById(hash.slice(1)) : document.querySelector<HTMLElement>('main');
       if (!target || target.classList.contains('not-found__fallback')) return false;
@@ -75,34 +75,86 @@ function RoutePresentation() {
       }
       return true;
     };
-    frame = window.requestAnimationFrame(() => {
-      if (present()) return;
-      observer = new MutationObserver(() => {
-        if (present()) observer?.disconnect();
-      });
-      observer.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true });
+    // Run before first paint so a fresh hash link lands on its section as early
+    // as possible instead of waiting a frame after the route commits.
+    if (present()) return;
+    const observer = new MutationObserver(() => {
+      if (present()) observer.disconnect();
     });
-    return () => {
-      window.cancelAnimationFrame(frame);
-      observer?.disconnect();
-    };
+    observer.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, [pathname, hash, navigationType]);
 
   return null;
 }
 
-function AppRoutes() {
-  const { pathname } = useLocation();
-  const isLoaderRoute = pathname === '/';
-  const [loaderDone, setLoaderDone] = useState(false);
-  const heroTitleRef = useRef<HTMLHeadingElement>(null);
+const CASE_PATHS = new Set(['/work/glean', '/work/capiro', '/work/raind', '/work/this-site', '/work/rakka']);
+const SHEET_ROUTES = new Set(['/', '/gallery', ...CASE_PATHS]);
+
+// Declarative router Links ignore viewTransition, so same-origin sheet route
+// clicks start the view transition here before React Router handles them.
+function useSheetTurn() {
+  const navigate = useNavigate();
+  const { pathname, search, hash } = useLocation();
 
   useEffect(() => {
-    if (!isLoaderRoute) setLoaderDone(true);
+    if (typeof document.startViewTransition !== 'function') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let turning = false;
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as Element | null)?.closest?.('a[href]');
+      if (!(anchor instanceof HTMLAnchorElement) || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      const path = url.pathname.replace(/\/$/, '') || '/';
+      if (!SHEET_ROUTES.has(path)) return;
+      if (path === pathname && url.search === search && url.hash === hash) return;
+      if (path === pathname && url.search === search) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const to = `${url.pathname}${url.search}${url.hash}`;
+      if (turning) {
+        navigate(to);
+        return;
+      }
+      turning = true;
+      const turn = document.startViewTransition(() => {
+        flushSync(() => navigate(to));
+      });
+      turn.finished.finally(() => {
+        turning = false;
+      });
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [navigate, pathname, search, hash]);
+}
+
+function AppRoutes() {
+  const { pathname } = useLocation();
+  useSheetTurn();
+  const isLoaderRoute = pathname === '/';
+  const cleanPath = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
+  const footerDark = !CASE_PATHS.has(cleanPath);
+  // Fresh hash links land on their target straight away; reloads have their
+  // hash stripped before mount, so they still replay the loader from the hero.
+  const [loaderDone, setLoaderDone] = useState(() => Boolean(window.location.hash));
+
+  useEffect(() => {
+    if (!isLoaderRoute) {
+      document.documentElement.removeAttribute('data-boot');
+      setLoaderDone(true);
+    }
   }, [isLoaderRoute]);
 
   useEffect(() => {
     paintBodyGrain();
+    // Refreshes and deep links without a hash start at the top of the page.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (!window.location.hash) window.scrollTo(0, 0);
     return initSmoothScroll();
   }, []);
 
@@ -114,7 +166,7 @@ function AppRoutes() {
       ) : null}
       <Header />
       <Routes>
-        <Route path="/" element={<Home heroTitleRef={heroTitleRef} awaitHandoff={!loaderDone && isLoaderRoute} />} />
+        <Route path="/" element={<Home />} />
         <Route path="/work/glean" element={<CaseStudy slug="glean" />} />
         <Route path="/work/capiro" element={<CaseStudy slug="capiro" />} />
         <Route path="/work/raind" element={<CaseStudy slug="raind" />} />
@@ -130,7 +182,8 @@ function AppRoutes() {
           }
         />
       </Routes>
-      <Footer />
+      <Footer dark={footerDark} />
+      <Cursor />
     </>
   );
 }

@@ -19,4 +19,6 @@ export function makeGrainTile(dark: boolean, size = 160): string {
 
 export function paintBodyGrain() {
   document.body.style.backgroundImage = `url(${makeGrainTile(false)})`;
+  const paperTile = makeGrainTile(true);
+  document.documentElement.style.setProperty('--grain', `url(${paperTile})`);
 }

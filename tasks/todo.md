@@ -137,3 +137,235 @@ Owner reports: misaligned particle swarm around the closing ember; janky cutscen
 - [ ] Owner visual approval on the case figure styling.
 - [ ] Owner assets still blocked: public/work captures and app-placeholder.webp, rigged hand artwork, 404 reference HTML, handwriting scans.
 - [ ] Owner-side checks still open: production 404 HTTP status, physical phone checks, Awwwards scoring and submission.
+
+## Visual sign-off sheet, 2026-12-21
+
+- [x] Capture fresh screens at 390 and 1440 into shots/signoff and view hero, loader handoff, work, about, closing, cutscene, studio, gallery, 404, four case pages, CV, reduced motion. (38 images loaded in the contact sheet; errors []; ember 56x56; cutscene completes to studio; reduced skips the cutscene overlay.)
+- [x] Open the contact sheet in the owner's browser (`shots/signoff/index.html` served through 5173).
+- [ ] Owner visual sign-off on the sheet, or list of screens to change.
+- [ ] Owner-side assets and checks remain open: captures and app-placeholder.webp, rigged hand artwork, 404 reference HTML and landmark sketches, handwriting scans, production 404 status, physical phone checks, Awwwards submission.
+
+## Hero redesign: Dev Studio first, 2026-12-21 (brainstorming)
+
+- [ ] Clarify direction with the owner through grilling rounds: scope, first-impression feeling, borrowed reference behaviors, live data, what stays of the wordmark, sheet and art side.
+- [ ] Offer the visual companion when layout choices need pictures rather than words.
+- [ ] Write the approved direction into docs/SITE-CONTRACT.md and a design spec under docs/superpowers/specs.
+- [ ] Plan implementation in tasks/todo.md, build, check 390 and 1440, reduced motion and still, view every changed screen, get owner sign-off.
+
+## Hero redesign, 2026-12-21
+
+- [x] Round 1 answered by owner: live dev console, all five reference mechanisms, dev plus proof in first three seconds, live visitor-local clock, command rail with prompt, stack/build strip, keep mark, rock sheet, dust and ember. Clock is computed from each visitor's own device time and zone.
+- [x] Visual companion running, opened in the OpenCode desktop side panel with the three-composition board (A dev studio console recommended, B build room, C studio window). Round 2 questions sent with the question tool.
+- [ ] Settle composition, headline statement, scope, prompt behavior, work deck behavior and clock format in Round 2.
+- [ ] Next rounds: phone composition, loader handoff, state and fallback details, then write approved direction into docs/SITE-CONTRACT.md and a spec.
+
+## Hero redesign Round 2 decisions, 2026-12-21
+
+- [x] Owner picked A Dev Studio console, working mini shell, preview switch with art default, visitor-local 24h clock with seconds and zone.
+- [x] Owner scope: whole site. Dev Studio becomes the complete front section covering the developer career, Art Studio stays the back. 404 blends art and dev.
+- [x] Owner rejected drafted giant-statement lines as unnatural. Round 3 asks for owner-authored headline or structural alternative.
+- [ ] Clarify what the CoA scene means and how it stays.
+- [ ] Define Dev Studio sections, career facts and 404 fusion in Round 3 before any spec or code.
+
+## Hero redesign Round 3 decisions, 2026-12-21
+
+- [x] Owner locked section order: Dev Studio console, Work, Dev profile, CoA hands, Art Studio.
+- [x] CoA is the Creation of Adam closing hands, drawing plus ASCII, kept as the entrance to the Art Studio.
+- [x] Headline approved from owner words: "self-taught developer who draws". CV lede needs trimming and loses the project list.
+- [x] Owner wants always-on instruments across the Dev Studio front with Ethiack-level energy, not a calm editorial body.
+- [x] Owner approved adding one self-hosted mono and one new self-hosted mono only for terminal output; contract font rule needs update.
+- [x] Companion board round3-404-fusion.html shows three 404 fusion sketches (A terminal frame, B split sheet, C code grid).
+- [ ] Round 4 asks owner to pick 404 sketch, extra section candidates, mono face, persistent HUD behavior, How I work content source and CV lede trim.
+
+## Hero redesign Round 4 decisions, 2026-12-21
+
+- [x] 404 fusion B split sheet locked (terminal left, rubbed atlas right, tear exit across).
+- [x] Dev Studio front extra sections locked: work with me, now.md, lab / experiments, dev log / notes. Not selected: under the hood, uses and setup, timeline, standalone CV/contact section.
+- [x] Always-on instruments locked: persistent HUD rail plus working section readouts.
+- [x] Mono locked: JetBrains Mono self-hosted for shell, logs and HUD readouts.
+- [x] Copy method locked: owner interview. CV lede trim locked to "self-taught developer who draws."
+- [ ] Round 5 owner interview: dev story and education, how i work, work with me, now.md, lab experiments, dev log notes.
+
+## Hero redesign Round 5, interview deferred, 2026-12-21
+
+- [ ] BLOCKED on owner: final copy for dev story and education, how i work, work with me, now.md, lab choice, dev log entries. Owner asked to keep these questions open until he returns. Never generate slogans or story prose in the meantime.
+- [ ] Continue non-copy work: full Dev Studio spec, page map board, section shells on confirmed facts only, JetBrains Mono sourcing, QA plan, contract update for approved decisions.
+
+## Session exit record 2026-12-21: Dev Studio redesign handoff
+
+Owner left with "i gotta go, no summary, and make this entire round locks and open questions continue by the next handoff note". Top `.local/HANDOFF.md` and `.local/PROMPT.md` hold the full handoff. This bottom record is current state; earlier unchecked boxes in the 2026-12-21 brainstorming sections above are superseded where they were answered in later rounds.
+
+Locks:
+
+- [x] Whole-site scope: Dev Studio becomes the complete front, Art Studio stays the back, 404 fuses art and dev.
+- [x] Front order: Dev Studio console hero, Work, Dev profile, CoA Creation of Adam hands, Art Studio.
+- [x] Hero composition A Dev Studio console, more alive, working mini shell, visitor-local 24h clock with seconds and zone, status strip from actual facts, work tabs preview switch with rock sheet default and code-drawn schematics, no fake captures.
+- [x] Headline from owner words: "self-taught developer who draws". No drafted slogans.
+- [x] Dev profile sections: dev story and education, stack and tools, open source and releases, how i work, now.md, lab / experiments, dev log / notes, work with me.
+- [x] Persistent Dev Studio HUD rail plus section readouts, Ethiack-level always-on energy.
+- [x] Self-hosted JetBrains Mono added for functional dev text only.
+- [x] 404 fusion B split sheet: terminal error console left, rubbed atlas right, tear exit across, typed URL never rendered.
+- [x] CV lede trimmed to "self-taught developer who draws." and rest unchanged.
+- [x] Keep current loader; keep CoA hands, rock sheet and note, dust material, ember red.
+
+Open and next:
+
+- [ ] BLOCKED on owner: copy interview for dev story and education, how i work, work with me, now.md, lab selection, dev log entries. Owner deferred; ask again via question tool when he returns. Never generate copy.
+- [ ] Write full-page design board for 390 and 1440 and spec under docs/superpowers/specs; get owner approval before code.
+- [ ] Update docs/SITE-CONTRACT.md for new direction and approved exceptions (clock, shell, HUD, mono font, mono labels, dev/art roles).
+- [ ] Decide internal order and grouping of the 8 Dev profile sections.
+- [ ] Detail hero behavior, loader handoff, shell command set and error copy, preview schematics, mobile layout, reduced motion and still.
+- [ ] Detail HUD rail placement, phone form, readouts per section, hide behavior at CoA, reduced motion and performance budget.
+- [ ] Detail 404 B split sheet layout and interaction, including phone stacking and tear exit.
+- [ ] Source JetBrains Mono self-hosted with license note; update tokens.
+- [ ] Blocked section shells: use confirmed facts only, no invented prose; decide visual waiting states with owner.
+- [ ] Implement CV lede trim when edits start.
+- [ ] Existing blockers stay: project captures and app-placeholder.webp, rigged hand art, 404 reference HTML and landmark sketches, handwriting scans, production 404 status, physical phone checks, Awwwards review and submission.
+
+Verification this session: companion boards rendered in the OpenCode side-panel browser (3 composition options, 3 404 fusion options); question tool answers recorded; no product code, build, typecheck, tests or product screenshots were changed or run; dev server 5173 returned HTTP 200 earlier in session, not rechecked at exit. Last product baseline remains commit 087254f with earlier build and 9 of 9 interaction pass.
+
+## Hero redesign Round 5 resumed, 2026-12-22
+
+- [x] Owner returned; copy interview re-asked through question tool.
+- [x] Lab locked to two pieces: ASCII glyph weather and raind browser demo (rain, thunder, snow, meteor shower).
+- [x] Dev profile order locked proof first: stack and tools, open source and releases, lab / experiments, dev story and education, how i work, now.md, dev log / notes, work with me.
+- [ ] BLOCKED on owner: words for dev story and education, how i work, work with me, now.md, dev log entries. Build layout only, confirmed facts only, no drafted prose.
+- [ ] Decide with owner how empty copy slots render (hidden, facts-only, or a quiet waiting state) before code.
+- [ ] Build full page map board for 390 and 1440 (hero console details, Work, 8 profile sections with readouts, HUD rail, CoA, 404 split sheet) and get approval.
+- [ ] Write redesign spec under docs/superpowers/specs and update docs/SITE-CONTRACT.md for locked decisions and approved exceptions.
+
+## Dev Studio implementation checklist, 2026-12-22
+
+- [x] Add self-hosted JetBrains Mono files, token and contract exception. (`public/fonts/jetbrains-mono-latin-wght.woff2` plus OFL license, `--font-mono`, preload, contract section 2 and 10.)
+- [x] Build console hero: visitor-local clock rail, headline, working shell, work tabs, preview switch, status strip, dust background, reduced/still paths, loader handoff. (`Hero.tsx`, `hero.css`, `localTime.ts`, `siteFacts.ts`, loader lands on `[data-hero-wordmark]`.)
+- [x] Build persistent HUD rail with clock, section route, availability, prompt access, hide at CoA. (`Hud.tsx`, `hud.css`; hidden at closing and gallery, prompt jumps to shell.)
+- [x] Build Dev profile sections proof first: stack filter, open source filter, lab (raind browser demo + ascii glyph weather), story facts, how i work facts, now.md empty layout, dev log empty layout, work with me contact and copy email. (`DevProfile.tsx`, `Lab.tsx`, `dev.css`; blocked prose left as confirmed facts and an explicit empty state.)
+- [x] Update Work section with Dev Studio framing and readout. (Readout, HUD hooks, confirmed fact meta; this-site tagline synced.)
+- [x] Rebuild 404 as split sheet fusion B keeping rubbing, landmarks, wax stamp, tear exit, noindex, no typed URL, reduced path. (`NotFound.tsx`, `notfound.css`; terminal left, atlas right, tear fixed across both, stacks at 960.)
+- [x] Trim CV lede to approved line. (`cv/src/pages/index.astro` lede is `self-taught developer who draws.`; rest unchanged.)
+- [x] Write redesign spec and update SITE-CONTRACT for new direction and exceptions. (`docs/superpowers/specs/2026-12-22-dev-studio-direction-design.md`, `docs/SITE-CONTRACT.md`.)
+- [x] Update interaction tests, build, run checks, capture and view 390 and 1440 screenshots. (tsc 0; check-interactions 12/12 PASS at 390, 1440, 1152; build 0, main JS 163.66 kB gzip, CSS 10.34 kB gzip, 404 13.12 kB gzip; shots/dev3 viewed at 390, 1152, 1440 incl. still and reduced; no console errors, no overflow; `public/art` untouched.)
+- [x] Remove dead old-direction code and three.js packages; wrap hover rules in `@media (hover: hover)`; fix HUD hero label, story fact order, dev log empty state.
+- [ ] BLOCKED on owner: copy for dev story and education, how i work, work with me prose, now.md notes and dev log entries. Build state shows confirmed facts and an explicit empty state only; ask through question tool when he returns.
+- [ ] BLOCKED on owner assets: project captures and `public/work/app-placeholder.webp`, rigged hand artwork, 404 reference HTML and landmark sketches, handwriting scans.
+- [ ] Owner visual sign-off on the Dev Studio redesign; agent does not self-approve.
+- [ ] Owner decision on CV this-site row still listing three.js; left unchanged under the rest-of-CV lock.
+- [ ] Owner-side checks: production 404 HTTP status, physical phone touch and frame rates, Awwwards review and submission.
+
+## Reference additions checklist, 2026-12-22
+
+- [x] Add project type and role facts to `siteFacts.ts` and case study facts; set this site year to 2026. (gl / capiro desktop app, raind terminal app, website; developer.)
+- [x] Add work type filter chips (all, work, open source, lab), six work rows and filter-following readout. (`Work.tsx`, `work.css`; facts split into two lines so a wrapped line never starts with a separator.)
+- [x] Add current line above the profile with status, location and updated date; add updated date to story facts and now.md. (`CURRENT`, `DevProfile.tsx`, `dev.css`.)
+- [x] Extend interaction tests and update contract and spec. (`checkWorkIndex`; `docs/SITE-CONTRACT.md` sections 3 and 5; spec.)
+- [x] Verify at 390, 1152 and 1440 and run build. (tsc 0; check-interactions 15/15 PASS at 390, 1440, 1152; build 0; `shots/dev4` viewed, no console errors, no overflow; `public/art` untouched.)
+- [ ] Owner visual sign-off on the reference additions and the Dev Studio build; copy and owner assets remain blocked as listed above.
+
+## Owner hero feedback checklist, 2026-12-23
+
+- [x] Rebuild loader wordmark handoff: ASCII mark scatters out, typeset wordmark letters rise from a mask, wordmark flies to `[data-hero-wordmark]` on a curved path with a 0.1 s crossfade, hero entrance fires at landing; reduced motion skips the loader. Brush code removed (`src/components/loader/brush.ts` deleted). `shots/loader-v2` frames viewed at 390 and 1440 plus the desktop sheet.
+- [x] Remove availability spam and red dot from hero rail, HUD, footer, profile current line, now.md status and whoami; keep contact areas (work with me, Art Studio contact, 404 ContactPanel) and CV; CV wording is "Available for new opportunities." in `cv/src/pages/index.astro` and the rebuilt `public/cv/index.html`.
+- [x] Remove shell command chips; users type commands, placeholder "type help", ArrowUp/ArrowDown history, error hint "command not found: ... type help". Tests and contract updated.
+- [x] Replace the 2D hero dust with one WebGL shader point field following the owner correction: no 2D fallback; when WebGL is unavailable the hero has no dust. (`dustShader.ts`, `heroDust.ts`, `dust.ts`; 5600 desktop / 2400 phone points, DPR cap 1.5, swirl, pointer trail, warm tint, offscreen pause, enter settle, still and reduced one static frame.) `tmp/probe-dust.mjs` all checks passed; `shots/dust` and `shots/final2` viewed.
+- [x] Hero entrance tied to loader handoff; dust settles in on the hero enter event.
+- [x] Refresh rule: every reload of home returns to the hero top and replays loader plus entrance; reload strips the hash. Fresh hash links skip the loader and land on their target. (`index.html`, `App.tsx`; `checkRefreshReset` PASS at 390, 1152, 1440; deep link screenshots in `shots/final2` viewed with y=900 at 1440/1152, y=981 at 390, loader false, boot null.)
+- [x] Whole-site polish pass: lab panels stack below 1180px so the weather modes stay on one row at 1152; inspected work filters, stack, open source, lab, story, how i work, now.md, dev log, contact, closing, gallery, 404, case pages and CV at 390, 1152 and 1440. No owner copy invented.
+- [x] Verify: `npx.cmd tsc -b` exit 0; `node tools/check-interactions.mjs --base http://127.0.0.1:5173 --widths 390,1152,1440` 18 of 18 PASS; `npm.cmd run build` exit 0 (index.html 2.98 kB gzip 1.14, CSS 53.90 kB gzip 10.44, lazy NotFound 36.83 kB gzip 13.12, main JS 494.71 kB gzip 165.89; Astro CV 1 page, copy-cv 367.1 KB); built CV has "Available for new opportunities." and no lowercase availability line; `public/art` untouched; dash scan clean after replacing old dashes in the 2026-12-09 spec and archive; contract and spec updated.
+
+## Owner hero feedback pass, 2026-12-23, open items
+
+- [ ] Owner visual sign-off on the loader transition, shader dust, refresh replay, availability placement and CV wording.
+- [ ] BLOCKED on owner copy: Dev story and education, How i work, Work with me, now.md, Dev log entries. Shells show confirmed facts and explicit empty states only.
+- [ ] BLOCKED on owner assets: `public/work/app-placeholder.webp` and project captures, rigged hand artwork, 404 reference HTML and landmark sketches, handwriting scans.
+- [ ] Owner decision on the CV this-site row still listing three.js.
+- [ ] Owner-side checks: production 404 HTTP status, physical phone touch and frame rates, Awwwards submission.
+
+## Art Studio gallery pass, 2026-12-23
+
+Owner called the single-plate studio minimalism slop and pointed at arcmarumo.com as the gallery reference: CRT device frame, scrubbable fan of works in depth, readout bar and key hints. Build one gallery presentation section holding every available owner artwork whole as mounted plates in a scrubbable fan, then the studio note and availability. Keep /gallery and the cutscene peek identical.
+
+- [x] Write `src/data/artworks.ts` with the only supplied gallery work (`held, still`, `public/art/hands-dove.webp`); closing hand SVGs stay cutscene material and are never gallery entries.
+- [x] Rebuild `ArtStudio.tsx` around one gallery stage: CRT glass, fan support for extra works, single work mounted large, active plate opens detail dialog with Escape, backdrop and focus handling, readout and view control, input hints only when more than one work exists.
+- [x] Restyle `studio.css` for the full-width masthead, full-scale CRT frame (stage 648px tall at 1152 and 1440, 525px at 390), large single plate, compact rest and footer, reduced motion and dialog.
+- [x] Update `tools/check-interactions.mjs` studio flow: one dove plate only, no hand art in the gallery, drag and arrows keep the single work steady, dialog and view open and close.
+- [x] Update `docs/SITE-CONTRACT.md` section 4 and `tasks/lessons.md` for the gallery direction and artwork count.
+- [x] Verify typecheck, build, interactions at 390, 1152 and 1440, view screenshots normal, reduced, dialog and rest, and keep `public/art` untouched.
+- [ ] BLOCKED on owner: more gallery artwork files; only the dove (`public/art/hands-dove.webp`) is an artwork under `public/art`. The hand SVGs belong to the closing and cutscene only.
+
+## Editorial reset checklist, 2026-12-24
+
+Owner rejected the Ethiack-style Dev Studio console, HUD rail, mono readouts and eight-section profile as AI slop and Linux-nerd styling, and pointed at duplicated sections (raind listed three times, repeated contact blocks, repeated facts). Keep editorial typography everywhere; delete the bloat.
+
+- [x] Remove the Dev Profile: deleted `src/components/dev/DevProfile.tsx`, `src/components/dev/Lab.tsx`, `src/styles/dev.css` and the empty `src/components/dev/` folder; dropped from `Home.tsx` and `global.css`.
+- [x] Remove the HUD rail: deleted `src/components/Hud.tsx`, `src/styles/hud.css`; removed from `App.tsx`, `global.css` and hero boot selectors.
+- [x] Rebuild the hero as an editorial cover with no shell, deck tabs, status strip or mono text: giant stacked Bricolage headline capped by viewport height, hairline colophon with local time, work/cv/contact links and based/languages/tools facts, handwritten studio note link to `/gallery`. Dust shader, loader handoff, reduced motion and `?still=1` kept.
+- [x] Cut Work to four project rows: numbered editorial index, oversized display names, tagline and two fact lines in a right column, hairline rules; filters, readout and lab rows removed.
+- [x] Single contact area: shared footer carries `i am available for work` plus email and LinkedIn once (`id="reach-me"`); studio contact note removed; 404 contact landmark points to `/#reach-me`; closing section ids are `closing` and `studio`, not `contact`.
+- [x] Clean stale copy: `caseContent.ts` this-site text, `App.tsx` and `index.html` descriptions, unused `siteFacts.ts` exports removed.
+- [x] Update `docs/SITE-CONTRACT.md` sections 1, 2, 3, 4, 5, 7, 10, 12, 13, `tasks/lessons.md` and `tools/check-interactions.mjs`.
+- [x] Verify: `npx.cmd tsc -b` exit 0; `npm.cmd run build` exit 0 (main JS 155.1 kB gzip, CSS 8.2 kB gzip, NotFound 12.8 kB gzip, Astro CV 1 page, copy-cv 367.1 KB); `node tools/check-interactions.mjs --base http://127.0.0.1:5173 --widths 390,1152,1440` 18/18 PASS; fresh `shots/editorial` screenshots at 390, 1152, 1440 normal and reduced viewed (hero, work, closing, footer, gallery, gallery end, case, reduced hero/closing/studio); server 5173 HTTP 200; `public/art` unchanged; no commit, no push.
+- [ ] Owner visual sign-off on the editorial reset and the SOTD baseline (Awwwards SOTD Surya Aditya, 2026-12-24).
+
+## Paper print front checklist, 2026-12-24 (second owner correction)
+
+Owner verdict: giant wordmark alone is not enough; research FWA, CSSDA and Godly as well as Awwwards, take concrete devices. Direction: bone paper print front with ink type, Bodoni Moda italic accent, red swash and grain, charcoal back for closing, studio and 404.
+
+- [x] Research references beyond Awwwards: CSSDA WOTM nominees Nov 2026 (aengel.io, katiasmet.com, daikifujita.com, sadok.mx, solisestudio.com, unhued.4wide.jp/en), FWA latest winners feed, Godly.design gallery; captured screenshots in tmp/refs and tmp/refs2 and recorded sources in docs/SITE-CONTRACT.md section 2.
+- [x] Self-host Bodoni Moda italic (`public/fonts/bodoni-moda-latin-italic-wght.woff2` plus `bodoni-moda-OFL.txt`), add `@font-face` and `--font-serif`, preload it in index.html, and switch the loader font stage from JetBrains Mono to Bodoni Moda.
+- [x] Two-surface token system in `tokens.css` (`.theme-paper` ink on bone, `.theme-dark` bone on charcoal), grain tile via `--grain` in `marks.ts`, paper theme-color in index.html.
+- [x] Header follows the surface under it: paper over hero, work and case pages, dark over closing, studio, 404 and the dark footer.
+- [x] Rebuild the hero as a composed paper cover: print grid, grain, ink-dust shader retuned for paper, Bodoni italic `draws` with red swash draw-in, italic lede, pinned whole dove print with caption, Caveat studio link, colophon row, ink ticker strip; ticker hidden while boot pending.
+- [x] Rebuild Work rows with original line glyphs per project, red Bodoni numerals, full-row ink wipe on hover and focus, paper type flip; four rows only.
+- [x] Rebuild case pages as paper editorial spreads: folio nav, title, italic tagline, facts, ink figure, drop cap, pull quote, next project, paper footer.
+- [x] Restyle Art Studio as a charcoal exhibition page with masthead side note and wall label beside the stage; keep the single whole dove plate and future fan slots.
+- [x] Keep loader odometer ink on paper, ticker hidden during boot, reduced and still paths intact.
+- [x] Verify: `npx.cmd tsc -b` exit 0; `npm.cmd run build` exit 0 (main JS 160.56 kB gzip, CSS 10.18 kB gzip, lazy 404 chunk 13.12 kB gzip, Astro CV 1 page, copy-cv 367.1 KB); `node tools/check-interactions.mjs --base http://127.0.0.1:5173 --widths 390,1152,1440` 18/18 PASS; screenshots in shots/editorial, shots/editorial2, shots/editorial3 viewed at 390, 1152, 1440 normal and reduced; dev server 5173 HTTP 200; `public/art` unchanged; no commit, no push.
+- [x] Update `docs/SITE-CONTRACT.md`, `tasks/lessons.md`, `tasks/todo.md`, `tasks/board.md`.
+- [ ] BLOCKED on owner: more gallery artwork under `public/art` (dove only), project captures and `public/work/app-placeholder.webp`, rigged hand artwork, 404 reference HTML and landmark sketches, handwriting scans, studio note edit.
+- [ ] Research gap: FWA winner live pages and Godly featured sites not individually captured; CSSDA WOTD The BrAIn blocked by bot challenge in capture.
+- [ ] Owner visual sign-off on the paper print front and charcoal back; owner-side checks: production 404 HTTP status, physical phone touch and frame rates, Awwwards and CSSDA submission.
+
+## Handoff checkpoint 2026-12-24 (before compaction, work continues)
+
+Owner asked for a handoff checkpoint in `.local/PROMPT.md` and `.local/HANDOFF.md` without ending the session. Written. Active work: owner flagged the raind icon figure as slop ("i still see slop outcomes from this"). Removing all line-icon figures and 4-point sparkles. Replacements: real raind mode frames from the owner's repo GIF previews, real capture of the live glean site, real captures of this site for its case page, typographic epigraph for capiro, dotted-leader work rows with no glyphs, plain red ink dot in place of every sparkle. Not implemented yet at checkpoint time.
+
+## De-iconify, natural dust and mega design pass 2026-12-24
+
+- [x] Remove `StarMark`, `ProjectGlyph`, `InkDot` and every dot usage. Real capture plates: glean live site, four raind repo frames, three captures of this site; capiro typographic epigraph. Labelled spec table on cases. Printed contents index with dotted leaders.
+- [x] Delete the hero ink ticker (markup, keyframes, boot and reduced rules).
+- [x] Rework pointer dust as a narrow velocity wake: no ring, void, wake or big glow.
+- [x] Update favicon, OG capture and head meta to the paper palette.
+- [x] Mega pass: cover dateline rail, staggered headline, taped print; work index proof print trailing the pointer with real captures or the confirmed capiro line; case title swash, mounted plates with shadows, sticky section heads, larger pull quote and next project; wider studio stage with ambient light drift and larger plate; large handwritten footer; sheet-turn route transition with view transitions.
+- [x] Verify mega pass: `npx.cmd tsc -b`, `npm.cmd run build`, `node tools/check-interactions.mjs --base http://127.0.0.1:5173 --widths 390,1152,1440`, capture and view all shots at 390, 1152, 1440, normal and reduced; fix defects seen.
+- [x] Update `docs/SITE-CONTRACT.md` (third and fourth overrides, sections 2, 3, 4, 5, 6, 7, 10, 13) and `tasks/lessons.md`.
+- [x] Record mega pass evidence in `tasks/board.md`; scan changed copy for dashes, banned words and mojibake; confirm dev server 200 and `public/art` unchanged; no commit, no push.
+
+## Mega pass verification and hygiene, 2026-12-25
+
+- [x] Restart dev server on 5173 (was down), HTTP 200; confirm `public/art` unchanged.
+- [x] View the mega pass screenshot set (`shots/mega/`) at 390, 1152 and 1440 in this session (cover, work, work hover proof print, closing, studio, studio foot, case tops, raind 2x2 figure, capiro epigraph, this-site triptych, 404, sheet-turn frames, reduced).
+- [x] Fresh `shots/verify-1224/` capture run (`tmp/shoot-verify.mjs`): loader, gallery and dialog, 404 rub, home foot, CV, reduced home and reduced this-site case; errors [] at 390, 1440 and reduced; dialog opens and Escape closes.
+- [x] Hygiene: rename `CLICK_QUIET_MS` to `CLICK_SUPPRESS_MS` in `ArtStudio.tsx`; remove unused tokens from `tokens.css` (`--ground-2`, `--muted`, `--paper`, `--space-*`, `--section-pad*`); reword proof print comment in `work.css`; refresh the measured budget line in `docs/SITE-CONTRACT.md`.
+- [x] Verify after edits: `npx.cmd tsc -b` exit 0; `npm.cmd run build` exit 0 (main JS 159.45 kB gzip, CSS 10.55 kB gzip, lazy 404 13.12 kB gzip; Astro CV 1 page, copy-cv 367.1 KB); `node tools/check-interactions.mjs --base http://127.0.0.1:5173 --widths 390,1152,1440` 18 of 18 PASS; copy scan over `src`, `cv/src`, `public/cv`, `index.html` 0 hits; `dist/404.html` has noindex; `dist/cv/index.html` present.
+- [ ] Owner visual sign-off on the paper print front, charcoal back and mega pass (agents never self-approve).
+- [ ] BLOCKED on owner: more gallery artwork under `public/art` (dove only), capiro capture, `public/work/app-placeholder.webp`, rigged hand artwork, 404 reference HTML, landmark sketches, handwriting scans, studio note edit, CV this-site row decision (still lists three.js).
+- [ ] Owner-side: production 404 HTTP status, physical phone touch and frame rates, Awwwards and CSSDA submission.
+
+## Unblocked track, 2026-12-25 (owner asked for unblocked work in order)
+
+- [x] Step 1: critique every screen at 390, 1152, 1440 against the contract and references, record findings, fix the weakest points that stay inside the locked paper-print language.
+  - Findings from the full-page and section shots: hero, index, cases, studio, 404, CV, gallery and reduced views hold the paper-print language with no overflow. The one weak point was the closing hold: `.closing` was 200dvh with a sticky stage, so after the hands met the visitor scrolled one full viewport with nothing changing before the footer arrived. Phone closing hands, the 55 px phone hero spill at 844 high and the CV header are acceptable or owner-locked and were left alone.
+  - Fix: `.closing` height set to 100dvh and the now redundant reduced-motion height overrides removed. The hands still compose over the approach (`top bottom` to `top top`); the footer now follows immediately. Confirmed at 390, 1152 and 1440 with fresh `shots/verify-1224/*-closing-meet.png` and `390-closing-into-footer.png`; `check-interactions` 18 of 18 PASS after the change.
+- [x] Step 2: close the research gap. Captured and viewed 12 live pages (6 FWA winners, 6 Godly featured sites), stored frames in `docs/audit/reference-shots/live-2026-12-25/` and wrote `docs/audit/award-references-live-2026-12-25.md`. No new device adopted: every candidate conflicts with the ban list (scrub timeline, scroll counters, terminal boot, callout boxes and edge ticks) or duplicates an existing device (proof print, plate fan, sheet-turn header hold, loader wordmark gate, mounted case plates). Contract sections 2 and 13 updated.
+- [x] Step 3: production preview verification of dist/ (routes, assets, CV, 404 fallback, view transition, console), plus copy and accessibility sweep.
+  - Preview of final `dist/` on 4173: 32 route checks (home, four cases, gallery, 404, cv at 390 and 1440, normal and reduced) with zero console errors, failed requests, broken images, missing alt, nameless controls, duplicate ids, overflow or copy hits; all fonts loaded; axe-core 4.10.2 zero violations; built-app view transition probe called `startViewTransition` once and landed on `/work/glean`.
+  - Defects found and fixed: axe moderate landmark violation on home and gallery (inner `<aside>` wrappers changed to `<div>` in `Hero.tsx` and `ArtStudio.tsx`); cold-preview fresh `/#work` deep link landed at y 0 (hash landing in `App.tsx` now runs in `useLayoutEffect` before first paint); one moderate copy scan hit in docs was only the pre-existing contract wording.
+  - `check-interactions` on the restarted cold preview 18 of 18 PASS at 390, 1152, 1440; dev rerun 18 of 18 PASS. Production-host caveats recorded on the board: Vite preview returns 200 for unknown paths and bare `/cv`; `dist/404.html` has noindex and all site links use `/cv/`.
+- [x] Final: `npx.cmd tsc -b` exit 0; `npm.cmd run build` exit 0 (CSS 10.53 kB gzip, main JS 159.41 kB gzip, lazy 404 13.12 kB gzip; Astro CV 1 page, copy-cv 367.1 KB); check-interactions 18/18 on preview and dev; production screenshots in `shots/preview-1225/` and closing captures in `shots/verify-1224/` viewed; board and contract updated; `public/art` unchanged; dev server 5173 HTTP 200; no commit, no push.
+## Independent juror review, 2026-12-25 (owner request: Awwwards and CSSDA)
+
+- [x] Start production preview on 4173 (dev 5173 stays alive); confirm both return 200 and dist is current.
+- [ ] Spawn independent Awwwards juror (fresh context, no app edits): review the built site at 390, 1152 and 1440, normal and reduced; score design 40, usability 30, creativity 20, content 10; write own report and shots. Running in background.
+- [ ] Spawn independent CSSDA juror (fresh context, no app edits): same viewport and motion matrix using CSSDA WOTD judging criteria; write own report and shots. Running in background.
+- [ ] Read both reports, reconcile findings with the contract, and fix concrete usability and design defects that stay inside the locked paper-print language.
+- [ ] Re-verify after fixes: tsc, solo build, check-interactions at 390, 1152 and 1440, fresh screenshots viewed, board record, public/art unchanged, dev 5173 alive, no commit, no push.

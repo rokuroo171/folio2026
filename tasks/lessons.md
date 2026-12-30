@@ -14,3 +14,55 @@
 - 2026-12-19: The owner rejected a sparse hero consisting of one wordmark, dust and a plain sheet. Rule: minimal composition is not a finished art direction by default. The hero needs authored, legible visual detail that carries the charcoal concept on phone and desktop. Inspect the rendered result before calling the rework successful.
 - 2026-12-19: The owner rejected fade-led loader/hero and Cutscene/Art Space changes and asked for substantial work across the full experience. Rule: do not hide a major scene handoff with opacity fades or crossfades; carry the mark or page through a visible, gently paced action. Review the loader, hero, Work, closing transition, and full Art Space as separate screens. Preserve owner artwork byte-for-byte and leave missing owner inputs visible as blockers.
 - 2026-12-21: The owner saw a swarm of stray particles near the closing ember, a janky cutscene that looked like sliding and clipping a torn SVG, and an Art Studio that felt empty with a small "studio" word and no room for art curation. Rule: decorative particles that read as misaligned noise get removed, not tuned. A cutscene must be judged at many frames for fluid arcs, timing, ring weight and canvas cost, not just for having the steps. The studio is an art-led gallery: the masthead and plates set the scale, every block serves the work, and the layout must leave room to show more art.
+
+## Copy correction, 2026-12-21
+
+Owner rejected all drafted hero headline options ("i build tools that think...", "code that thinks...", "a charcoal drawing that moves...") as unnatural and reading like an AI word script. Rule: never draft slogans, manifestos or identity copy for the owner and ask him to pick. Ask for his own raw sentence or build structure that needs no slogan, then quote his words verbatim; keep generated copy to plain factual labels only.
+
+## CV copy adjustment, 2026-12-21
+
+Owner said the existing CV lede ("self-taught developer who draws. i build tools for notes, captures and the terminal.") overreaches: the first sentence is good, the project list hardcodes current projects and goes stale. Rule: keep identity and CV copy role-level and durable; do not enumerate the current project list inside a bio line. Trim the CV lede to "self-taught developer who draws." when the redesign edits land.
+
+## Process and copy corrections, 2026-12-21
+
+Every brainstorm or grilling round uses the question tool, never plain chat questions. The visual companion opens in the OpenCode desktop side panel, not the owner's local browser. Never draft slogans or identity copy; the hero headline is the owner's own words "self-taught developer who draws". Dev profile copy awaits an owner interview and must not be invented. The CV lede must stay role-level and never hardcode the current project list.
+
+## Art Studio correction, 2026-12-23
+
+Owner called the expanded Art Studio an article rehearsed to the site: the closing-hands section repeated the cutscene hands as explanation, the long dove paragraphs interpreted the drawing, and one-sheet-two-sides explained the site structure. Rule: the Art Studio is the artist's studio and gallery, not an article about the site. Never repeat cutscene artwork as an explanatory section, never write long interpretations of the owner's drawing, and never fill the studio with meta copy about the site. More content means more of the owner's works and words, gathered through concrete memory questions, or it stays blocked.
+
+## Art Studio gallery correction, 2026-12-23
+
+Owner rejected the single-piece studio wall as boring minimalism and pointed at arcmarumo.com as the reference for the gallery. Rule: the art side must present the works as a physical, scrubbable gallery spread (CRT-style frame, active work centre and upright, neighbours angled in depth, console readout with title and key hint) rather than one lonely plate. Keep every work whole, keep the studio note and availability below, and never fake a larger wall when only a few owner files exist.
+
+## Gallery artwork count, 2026-12-23
+
+The owner corrected the gallery count: only the dove is an artwork. The charcoal and ASCII hand SVGs belong to the closing hands and cutscene; they are not gallery pieces and must never be counted, listed or shown as artworks. Rule: count only supplied gallery artworks, never pad a presentation by reclassifying existing site assets as art.
+
+## Editorial reset, 2026-12-24
+
+- Owner rejected the Ethiack-style Dev Studio (console hero, shell, HUD rail, mono readouts, eight-section profile, lab rows and filters) as AI slop and Linux-nerd styling, and demanded editorial typography everywhere. Rule: when the owner names a visual direction, match it literally and delete the conflicting styling and bloat instead of restyling around it. Do not reintroduce terminal chrome, mono labels or instrument rails on editorial pages.
+- Owner asked for a reference baseline: the latest SOTD site, not the famous sites that repeat in web search. The chosen baseline was Awwwards SOTD Surya Aditya (December 24, 2026, score 7.42). Rule: when asked for a baseline, pick a fresh SOTD from the current date's list, record the source and score, and take structural and typographic devices only, never palette, copy or assets.
+- Owner called out the obsession with the one canvas artwork and the CRT gallery: "why'd you always obsessed so fucking much over that one canvas art?" and asked whether the whole site reads as elite art editorial typography. Rule: spread design effort across every screen (hero, index, gallery, closing, footer, case pages). The gallery is one editorial plate within the site language, not the whole concept, and one artwork does not get endless polish while other pages stay weak.
+- Owner pushed back on framing SOTD as hard or impossible, noting the Indonesian baseline site earned it. Rule: never use origin, locale or scale as an excuse for lower craft, and never present submission as unrealistic. State blockers factually and briefly, then keep working.
+- Owner said the work feels impossible when agents keep stopping to explain difficulty. Rule: report what changed, what was seen and what is blocked in plain short lines, without defeatist framing.
+
+## Paper print front, 2026-12-24 (second owner correction)
+
+- Owner verdict on the first editorial reset: "Too big wordmark doesn't mean it's good. Come on, stop making it impossible. Do much as you can, research and more, then steal it. Not only Awwwards as your place to find highest quality designs, there's much more." References: FWA, CSSDA, Godly.design. Rule: oversized type on a plain ground is not a design by itself; a cover needs a composed system (ground, grid, grain, paired faces, drawn marks, pinned material, edge detail, state changes). Research several award sources, write down the devices, and take structure and interaction ideas, never assets or copy.
+- Devices that worked and why: a second self-hosted face (Bodoni Moda italic) set against the grotesque gives the page an editorial voice that a single grotesque cannot; a light paper front with a charcoal back makes the two-sides concept visible in the first scroll instead of only in the copy; original line glyphs per project make text-only rows specific without faking captures; a full-row ink inversion on hover reads as print and gives a clear state; pinned owner art as a paper print keeps the artwork whole and gives the hero a second focal point beside the headline. Rule: when rows lack captures, draw project-specific marks in code, never substitute screenshots or card chrome.
+- Contrast: red text on charcoal fails, so hover states fill ink or red and keep paper or bone labels. Keep the red for fills, swash, numerals and the ember.
+- The contract bans that no longer fit the owner's new direction (italic headline words, cream mounts) were retired in docs/SITE-CONTRACT.md section 2 and 10 with the override recorded, rather than silently broken.
+
+## De-iconify and mega pass, 2026-12-24 (third and fourth owner corrections)
+
+- Owner rejected the project glyphs, sparkle marks and ticker as slop ("i still see slop outocomes from this", "slop red herring", "whatever that carousel effect is, that's a massive slop design ever") and called the pointer dust ring hollow and unnatural. Rule: this supersedes the earlier "draw project-specific marks in code" lesson. No pictograms, sparkles, star marks, red herring dots, marquees or tickers. Use real captures with honest captions or typographic epigraphs, and make dust a narrow velocity wake with no ring or glow.
+- Owner asked for a mega pass toward Awwwards SOTD and CSSDA WOTD. Rule: with the owner's own art and confirmed captures, add authored devices in the paper-and-ink language (cover dateline, staggered headline, taped print, trailing proof print on the index, swashed case titles, mounted plates, sticky headings, studio ambience, sheet-turn routes) and verify every screen at 390, 1152 and 1440 in normal and reduced motion.
+
+## Production fix correction, 2026-12-28
+
+Owner saw the old folio2027 site still live at rakka-dev.vercel.app after the agent diagnosed the Vercel build failure and stopped without deploying. Root causes: the production alias stayed pinned to an old deployment because newer production builds failed on missing cv dependencies, project output defaulted to public instead of dist, the tools removal would break build:cv, and SPA routes had no rewrite. Rule: when the owner reports production broken, fix it end to end and verify the live URL; never stop at diagnosis or a local build. Check the live alias owner and deployment history, deploy production, add SPA rewrites, and verify the live root, direct SPA routes and /cv/ by HTTP and in a loaded browser. A CLI deploy does not replace committing and pushing the source.
+
+## Build lock correction, 2026-12-30
+
+`astro build` failed with `EPERM mkdir cv/dist/_astro` while Vite dev servers were running on Windows and reading the same folder. Rule: stop dev servers holding `cv/dist` before running `npm run build`, remove the stale `cv/dist` if needed, rebuild, then restart one dev server and check HTTP 200 on `/` and `/cv/`.

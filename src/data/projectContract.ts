@@ -13,11 +13,16 @@ export interface CaseSection {
   body: string[];
 }
 
+export interface CaseSpec {
+  label: string;
+  value: string;
+}
+
 export interface CaseStudyContent {
   slug: ProjectSlug;
   title: string;
   tagline: string;
-  facts: string[];
+  specs: CaseSpec[];
   repo?: { href: string; label: string };
   sections: CaseSection[];
   pull: string;

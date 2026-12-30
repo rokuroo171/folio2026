@@ -2,7 +2,8 @@
 .closing {
   position: relative;
   width: 100%;
-  height: 200dvh;
+  /* The extra height holds the two hands on screen before the footer follows. */
+  height: 180dvh;
   background-color: var(--ground);
   --meet-x: 50%;
   --meet-y: 52%;
@@ -42,25 +43,48 @@
   width: var(--god-w);
 }
 
-/* Cutscene overlay: one fixed transparent sheet over the page while the
-   cutscene plays; the burst canvas paints the charcoal front and cuts the hole
-   through to the studio beneath. 90 clears the header and sits under the loader. */
+/* Cutscene overlay: one fixed sheet over the page while the cutscene plays. It
+   starts solid and turns transparent once the canvas paints, so the hole opens
+   onto the studio beneath. 90 clears the header and sits under the loader. */
 .cut {
   position: fixed;
   inset: 0;
   z-index: 90;
-  --cut-meet-y: 52%;
-  --cut-hand-w: clamp(360px, 46vw, 760px);
+  background: var(--ground);
+}
+
+.cut:focus,
+.closing--studio:focus {
+  outline: none;
+}
+
+.cut__front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cut__skip {
+  position: absolute;
+  right: var(--edge-margin);
+  bottom: var(--edge-margin);
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #8e8a82;
+  font: 16px var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+.cut__skip:hover {
+  color: #f1eee7;
 }
 
 @media (max-width: 720px) {
-  /* Whole hands inside the phone viewport: each width is bounded by the
-     fingertip anchor plus the meet gap on its side of the stage. */
-  .cut {
-    --cut-meet-y: 46%;
-    --cut-hand-w: 43vw;
-  }
-
   .closing {
     --adam-w: 43vw;
     --god-w: 43vw;
@@ -69,32 +93,40 @@
   }
 }
 
-.cut__ink {
-  display: block;
+/* The filmed version of the touch, for devices that cannot hold the live one. */
+.cut { overflow: hidden; }
+
+.cut__film {
+  position: absolute;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 260ms linear;
+}
+
+.cut__film video,
+.cut__film canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
   width: 100%;
-  height: auto;
-  mask-repeat: no-repeat;
-  -webkit-mask-repeat: no-repeat;
-  mask-size: 100% 100%;
-  -webkit-mask-size: 100% 100%;
+  height: 100%;
+  max-width: none;
 }
 
-.cut__ink--charcoal {
-  mask-image: linear-gradient(to right, #000 0%, #000 var(--reveal, -28%), transparent calc(var(--reveal, -28%) + 26%));
-  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 var(--reveal, -28%), transparent calc(var(--reveal, -28%) + 26%));
+.cut__film--on { opacity: 1; }
+.cut__skip { z-index: 2; }
+
+.cut--leaving {
+  opacity: 0;
+  transition: opacity 420ms ease;
 }
 
-.cut__ink--ascii {
-  mask-image: linear-gradient(to left, #000 0%, #000 var(--reveal, -30%), transparent calc(var(--reveal, -30%) + 28%));
-  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 var(--reveal, -30%), transparent calc(var(--reveal, -30%) + 28%));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .closing {
-    height: 100dvh;
-  }
-}
-
-html[data-reduced-motion='true'] .closing {
-  height: 100dvh;
+.cut__note {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 2;
+  margin: 0;
+  font: 12px var(--font-body);
+  color: #f1eee7;
 }

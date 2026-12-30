@@ -1,30 +1,47 @@
 :root {
+  --ink: #14120f;
+  --ink-soft: #655f55;
+  --paper-bright: #f7f3ea;
+
   --ground: #0e0e0d;
-  --ground-2: #141312;
   --ground-3: #1a1917;
   --bone: #f1eee7;
   --smoke: #8e8a82;
   --char: #3a3835;
   --red: #a4282e;
-
-  /* aliases kept for existing lane rules */
-  --muted: rgba(241, 238, 231, 0.6);
   --hairline: rgba(241, 238, 231, 0.12);
 
   --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif;
+  --font-serif: "Bodoni Moda", "Bricolage Grotesque Variable", Georgia, serif;
   --font-body: "Hanken Grotesk Variable", "Hanken Grotesk", sans-serif;
   --font-hand: "Caveat Variable", "Caveat", cursive;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 
-  --space-2xs: 0.5rem;
-  --space-xs: 0.75rem;
-  --space-sm: 1rem;
-  --space-md: 1.5rem;
-  --space-lg: 2.5rem;
-  --space-xl: 4rem;
-  --space-2xl: 6rem;
-
-  --section-pad: clamp(4rem, 10vh, 8rem);
-  --section-pad-lg: clamp(5rem, 12vh, 9rem);
   --edge-margin: clamp(20px, 4vw, 40px);
   --nav-h: 64px;
+}
+
+/* Two-color print front: ink on bone paper. Charcoal back keeps the dark set.
+   Scoping the tokens lets shared components (footer, case figures, header)
+   flip surface without a second stylesheet. */
+.theme-paper {
+  --ground: #efeae0;
+  --ground-3: #e2dbcd;
+  --bone: #14120f;
+  --smoke: #655f55;
+  --char: #c8c0b2;
+  --hairline: rgba(20, 18, 15, 0.17);
+  --red: #a4282e;
+  color-scheme: light;
+}
+
+.theme-dark {
+  --ground: #0e0e0d;
+  --ground-3: #1a1917;
+  --bone: #f1eee7;
+  --smoke: #8e8a82;
+  --char: #3a3835;
+  --hairline: rgba(241, 238, 231, 0.12);
+  --red: #a4282e;
+  color-scheme: dark;
 }

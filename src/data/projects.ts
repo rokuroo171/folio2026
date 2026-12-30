@@ -26,8 +26,8 @@ export const PROJECTS: ProjectSummary[] = [
   {
     slug: 'rakka',
     name: 'this site',
-    tagline: 'a charcoal drawing that moves.',
-    stack: 'vite / react / gsap / lenis / three.js',
-    year: null,
+    tagline: 'editorial portfolio front, charcoal drawing studio back.',
+    stack: 'vite / react / gsap / lenis',
+    year: '2026',
   },
 ];

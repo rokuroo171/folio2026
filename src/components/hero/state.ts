@@ -1,11 +1,9 @@
-// Small bridge between the loader and the hero without coupling their props.
-// The loader waits for the still paint and signals the reveal; the hero
-// arms its automatic dust sweep from that moment.
+// Bridge between loader handoff, hero still paint and hero entrance.
 
 let stillPainted = false;
 
 export const HERO_STILL_EVENT = 'rakka:hero-still';
-export const HERO_REVEAL_EVENT = 'rakka:reveal';
+export const HERO_ENTER_EVENT = 'rakka:hero-enter';
 
 export function markStillPainted() {
   if (!stillPainted) {
@@ -18,6 +16,6 @@ export function stillIsPainted(): boolean {
   return stillPainted;
 }
 
-export function signalReveal() {
-  window.dispatchEvent(new Event(HERO_REVEAL_EVENT));
+export function signalHeroEnter() {
+  window.dispatchEvent(new Event(HERO_ENTER_EVENT));
 }
