@@ -1,5 +1,7 @@
 // The cursor: loose material that takes the shape of whatever is pointed at.
-// Letters on the developer side, charcoal dust in the art studio.
+// Letters on the developer side, charcoal dust in the art studio. Selected text is
+// handled by selectionInk.ts, which shares this canvas.
+import { createSelectionInk } from './selectionInk';
 
 interface Bit { x: number; y: number; ix: number; iy: number; angle: number; near: number; at: number; size: number }
 interface Box { x: number; y: number; w: number; h: number }
@@ -89,11 +91,19 @@ export function startSwarm(canvas: HTMLCanvasElement) {
     return s;
   };
 
+  const inStudio = (el: Element | null) => window.location.pathname === '/gallery' || Boolean(el?.closest('.studio, .lost'));
+  const marked = createSelectionInk((el) => {
+    const night = onDark(el);
+    return { art: inStudio(el), color: night ? BONE : INK, red: RED };
+  }, sprite);
+  root.classList.add('has-ink');
+  let wiped = false;
+
   /** Reads what is under the pointer: which side, what surface, what to wrap. */
   const look = () => {
     under = document.elementFromPoint(mouse.x, mouse.y);
     const next = under?.closest(TARGETS) ?? null;
-    art = window.location.pathname === '/gallery' || Boolean(under?.closest('.studio, .lost'));
+    art = inStudio(under);
     // A project row floods with ink under the pointer, so it counts as dark.
     dark = Boolean(under?.closest('.work-item__link')) || onDark(under);
     if (next === target) return;
@@ -126,10 +136,17 @@ export function startSwarm(canvas: HTMLCanvasElement) {
     if (stale && inside) look();
     stale = false;
     // Hands off where a real cursor is better: text fields, dialogs, the cutscene.
-    const off = !inside || Boolean(under?.closest(NATIVE)) || Boolean(document.querySelector('.cut'));
+    const cut = Boolean(document.querySelector('.cut'));
+    const off = !inside || Boolean(under?.closest(NATIVE)) || cut;
     root.classList.toggle('has-swarm', !off);
+    const ink = marked.busy && !cut;
     // The whole sheet is wiped every frame, so nothing can be left behind.
-    c.clearRect(0, 0, canvas.width, canvas.height);
+    if (!wiped || !off || ink) c.clearRect(0, 0, canvas.width, canvas.height);
+    wiped = off && !ink;
+    c.save();
+    c.scale(dpr, dpr);
+    if (!cut) marked.draw(c, dt, time, off ? null : mouse);
+    c.restore();
     if (off) return;
     if (target && !target.isConnected) look();
     path.push({ x: mouse.x, y: mouse.y, t: time });
@@ -139,7 +156,8 @@ export function startSwarm(canvas: HTMLCanvasElement) {
     const found = drawing ? null : shape();
     // Wrapped round a control, the material sits on the page, not on the control's fill.
     const color = (found && !target?.closest('.work-item__link') ? onDark(target?.parentElement ?? null) : dark) ? BONE : INK;
-    const count = art ? DUST : LETTERS;
+    // While text is marked, most of the material is out on the words.
+    const count = marked.busy && !found && !drawing ? (art ? 80 : 26) : art ? DUST : LETTERS;
     const size = Number(document.querySelector<HTMLInputElement>('.desk__size input')?.value ?? 1);
     // Only as many letters as fit side by side, so the word can be read round the edge.
     const fitting = found && !art ? Math.min(count, Math.floor((found.box.w + found.box.h) / 4.2)) : count;
@@ -287,7 +305,8 @@ export function startSwarm(canvas: HTMLCanvasElement) {
   root.addEventListener('pointerleave', leave);
   return () => {
     cancelAnimationFrame(frame);
-    root.classList.remove('has-swarm');
+    marked.destroy();
+    root.classList.remove('has-swarm', 'has-ink');
     window.removeEventListener('resize', fit);
     window.removeEventListener('pointermove', move);
     window.removeEventListener('pointerdown', press);

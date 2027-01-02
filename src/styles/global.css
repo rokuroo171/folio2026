@@ -20,3 +20,8 @@
 
 html.has-swarm,
 html.has-swarm * { cursor: none !important; }
+
+/* The marking material carries the selection, so the tint under it stays light. */
+html.has-ink ::selection {
+  background-color: rgb(197 52 60 / 0.2);
+}

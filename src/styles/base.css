@@ -84,7 +84,8 @@ body {
   outline-offset: 3px;
 }
 
-::selection {
+/* With the cursor material running, global.css swaps this for a light tint. */
+html:not(.has-ink) ::selection {
   background-color: var(--red);
   color: #f1eee7;
 }
